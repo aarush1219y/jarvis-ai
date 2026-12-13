@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS by Kattackwal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b18;color:white;font-family:Arial}
+main{max-width:800px;margin:40px auto;padding:20px}
+h1{text-align:center;color:#00d9ff;letter-spacing:5px}
+p{text-align:center;color:#91aabd}
+#chat{height:65vh;overflow:auto;background:#101d30;padding:18px;border:1px solid #087b9b;border-radius:15px}
+.msg{padding:13px;margin:10px 0;border-radius:10px;background:#19344b}
+.controls{display:flex;gap:10px;margin-top:15px}
+input{flex:1;min-width:0;padding:14px;background:#101d30;color:white;border:1px solid #087b9b;border-radius:10px}
+button{padding:14px;background:#00c9ed;border:0;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>J.A.R.V.I.S</h1>
+<p>KATTACKWAL AI SYSTEM</p>
+<div id="chat">
+<div class="msg">Welcome! JARVIS interface is online.</div>
+<div class="msg">AI cloud connection is not configured yet.</div>
+</div>
+<div class="controls">
+<input id="msg" placeholder="Ask JARVIS...">
+<button onclick="send()">SEND</button>
+</div>
+</main>
+<script>
+function send(){
+ const input=document.getElementById('msg');
+ const chat=document.getElementById('chat');
+ if(!input.value.trim())return;
+ const box=document.createElement('div');
+ box.className='msg';
+ box.textContent='You: '+input.value;
+ chat.appendChild(box);
+ input.value='';
+ const reply=document.createElement('div');
+ reply.className='msg';
+ reply.textContent='AI server connection is not configured yet.';
+ chat.appendChild(reply);
+ chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
