@@ -25,7 +25,7 @@ def chat():
             return jsonify({"error": "Empty message"}), 400
 
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=(
                 "You are JARVIS, a helpful AI assistant created by Kattackwal. "
                 "Reply naturally in the user's language (Hindi, Hinglish, or English).\n\n"
