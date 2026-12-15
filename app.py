@@ -1,10 +1,11 @@
 import os
-import requests
 from flask import Flask, jsonify, request, send_from_directory
+from google import genai
+from google.genai import types
 
 app = Flask(__name__)
 
-# Render ke Environment Variables se API Key lega
+# Render ke Environment Variables se AI_API_KEY lega
 API_KEY = os.environ.get("AI_API_KEY")
 
 @app.get("/")
@@ -26,26 +27,26 @@ def chat():
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
-    # Google Gemini Official REST API Endpoint
-    url = f"https://googleapis.com{API_KEY}"
-    
-    headers = {
-        "Content-Type": "application/json"
-    }
-    
-    payload = {
-        "system_instruction": {
-            "parts": [
-                {"text": "You are JARVIS, a smart AI assistant created by Kattackwal. Reply clearly in Hindi, Hinglish, or English matching the user's language."}
-            ]
-        },
-        "contents": [
-            {
-                "parts": [
-                    {"text": message}
-                ]
-            }
-        ]
-    }
+    try:
+        client = genai.Client(api_key=API_KEY)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=message,
+            config=types.GenerateContentConfig(
+                system_instruction="You are JARVIS, a smart AI assistant created by Kattackwal. Reply clearly in Hindi, Hinglish, or English matching the user's language."
+            )
+        )
+        reply = response.text
+        return jsonify({
+            "reply": reply,
+            "response": reply,
+            "message": reply
+        })
+    except Exception as e:
+        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "10000"))
+    app.run(host="0.0.0.0", port=port)
 
 
