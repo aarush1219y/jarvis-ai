@@ -108,7 +108,7 @@ button:hover{background:#68eaff}
 
 <div id="chat">
 <div class="msg bot">Systems online. Main JARVIS hoon.
-Hindi, Hinglish ya English mein baat kijiye.</div>
+Bataiye Kattackwal, aaj kya kaam karna hai?</div>
 </div>
 
 <div class="controls">
@@ -152,6 +152,20 @@ const input=document.getElementById("message");
 const statusText=document.getElementById("status");
 
 let speechEnabled=true;
+let selectedVoice=null;
+
+function loadVoices(){
+ if(!("speechSynthesis" in window))return;
+ const voices=window.speechSynthesis.getVoices();
+ selectedVoice=
+  voices.find(v=>v.lang.includes("hi-IN")&&(v.name.includes("Google")||v.name.includes("Swara")||v.name.includes("Female")))||
+  voices.find(v=>v.lang.includes("en-IN")&&(v.name.includes("Neerja")||v.name.includes("Heera")||v.name.includes("Female")||v.name.includes("Google")))||
+  voices.find(v=>v.lang.includes("hi-IN")||v.lang.includes("en-IN"));
+}
+if("speechSynthesis" in window){
+ window.speechSynthesis.onvoiceschanged=loadVoices;
+ loadVoices();
+}
 
 function updateClock(){
  const now=new Date();
@@ -195,8 +209,10 @@ function speak(text){
  window.speechSynthesis.cancel();
  const cleanText=text.replace(/[*#_~`]/g,"");
  const utterance=new SpeechSynthesisUtterance(cleanText);
+ if(selectedVoice) utterance.voice=selectedVoice;
  utterance.lang="hi-IN";
- utterance.rate=1;
+ utterance.pitch=1.08;
+ utterance.rate=1.02;
  window.speechSynthesis.speak(utterance);
 }
 
@@ -339,10 +355,6 @@ function renderTasks(){
 
 loadHistory();
 renderNotes();
-renderTasks();
-</script>
-</body>
-</html>
 
 
 
