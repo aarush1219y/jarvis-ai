@@ -19,47 +19,33 @@ def health():
 def chat():
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
-    
+
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
 
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
-  
+    # Google Gemini Official REST API Endpoint
+    url = f"https://googleapis.com{API_KEY}"
     
-    url =  "https://googleapis.com"
-    model_name = "gemini-3.5-flash"
-
     headers = {
-        "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
     }
+    
     payload = {
-        "model": model_name,
-        "messages": [
-            {"role": "system", "content": "You are JARVIS, a smart AI assistant created by Kattackwal."},
-            {"role": "user", "content": message}
+        "system_instruction": {
+            "parts": [
+                {"text": "You are JARVIS, a smart AI assistant created by Kattackwal. Reply clearly in Hindi, Hinglish, or English matching the user's language."}
+            ]
+        },
+        "contents": [
+            {
+                "parts": [
+                    {"text": message}
+                ]
+            }
         ]
     }
-
-    try:
-        response = requests.post(url, headers=headers, json=payload, timeout=30)
-        result = response.json()
-        
-        if response.status_code != 200:
-            error_msg = result.get("error", {}).get("message", "API Error")
-            return jsonify({"error": error_msg}), response.status_code
-
-        reply = result["choices"][0]["message"]["content"]
-        # Frontend ke hisaab se 'reply' aur 'response' dono keys bhej rahe hain taaki koi error na aaye
-        return jsonify({"reply": reply, "response": reply})
-        
-    except Exception as e:
-        return jsonify({"error": f"Server Error: {str(e)}"}), 500
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "10000"))
-    app.run(host="0.0.0.0", port=port)
 
 
