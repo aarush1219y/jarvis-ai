@@ -30,7 +30,7 @@ def chat():
     try:
         client = genai.Client(api_key=API_KEY)
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash",
             contents=message,
             config=types.GenerateContentConfig(
                 system_instruction="You are JARVIS, a smart AI assistant created by Kattackwal. Reply clearly in Hindi, Hinglish, or English matching the user's language."
