@@ -1,119 +1,79 @@
 
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b16">
-<title>JARVIS | Kattackwal AI</title>
+<title>JARVIS by Kattackwal</title>
 
 <style>
 *{box-sizing:border-box}
-:root{
- --bg:#050b16;
- --panel:#0b1728;
- --cyan:#00d9ff;
- --muted:#829bad;
- --border:#16415c;
-}
 body{
- margin:0;background:radial-gradient(circle at top,#10253b,#050b16 55%);
- color:#eafaff;font-family:Arial,sans-serif;
- min-height:100vh;
+ margin:0;background:#050b16;color:#eafaff;
+ font-family:Arial,sans-serif;
 }
 header{
- text-align:center;padding:25px 12px;
- border-bottom:1px solid var(--border);
- background:#071321;
+ text-align:center;padding:22px;
+ border-bottom:1px solid #123b52;
 }
-.logo{
- font-size:35px;letter-spacing:9px;
- color:var(--cyan);text-shadow:0 0 20px #00d9ff;
- margin:0;
+h1{color:#00d9ff;letter-spacing:6px;margin:5px}
+.status{color:#48e6a5;font-size:12px}
+.container{max-width:1000px;margin:auto;padding:18px}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:14px;
 }
-.tagline{font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:8px}
-.status{color:#48e6a5;font-size:12px;margin-top:12px}
-.container{max-width:1100px;margin:auto;padding:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .panel{
- background:rgba(11,23,40,.94);
- border:1px solid var(--border);
- border-radius:17px;padding:17px;margin-bottom:15px;
- box-shadow:0 8px 30px #0003;
+ background:#0b1728;border:1px solid #16415c;
+ border-radius:16px;padding:15px;margin-bottom:14px;
 }
-.section-title{color:var(--cyan);font-size:14px;letter-spacing:2px}
 .clock{text-align:center}
-.time{font-size:32px;color:var(--cyan);font-weight:bold}
-.date{color:var(--muted);font-size:12px;margin-top:7px}
+.time{font-size:34px;color:#00d9ff;font-weight:bold}
+.date{color:#829bad;margin-top:5px}
+.section-title{color:#00d9ff;margin-top:0}
 #chat{
- height:420px;overflow-y:auto;padding:10px;
- scroll-behavior:smooth;
+ height:48vh;min-height:300px;overflow-y:auto;padding:12px;
 }
 .msg{
- padding:13px 15px;margin:12px 0;
- border-radius:13px;line-height:1.6;
- white-space:pre-wrap;overflow-wrap:anywhere;
+ padding:13px;margin:12px 0;border-radius:12px;
+ line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
 }
-.user{
- background:#12405c;margin-left:12%;
- border:1px solid #19749a;
-}
-.bot{
- background:#17283d;margin-right:12%;
- border:1px solid #23435e;
-}
-.controls{display:flex;gap:9px;margin-top:12px}
-input,textarea{
- width:100%;padding:14px;border-radius:10px;
+.user{background:#12405c;margin-left:12%}
+.bot{background:#17283d;margin-right:12%}
+.controls{display:flex;gap:8px;margin-top:12px}
+input,textarea,select{
+ width:100%;padding:13px;border-radius:10px;
  border:1px solid #176080;background:#081321;
- color:white;font-size:14px;outline:none;
+ color:white;font-size:14px;
 }
-input:focus,textarea:focus{border-color:var(--cyan)}
 .controls input{flex:1;min-width:0}
 button{
- border:0;border-radius:10px;padding:12px 16px;
- background:#00c9ed;color:#00121b;
- font-weight:bold;cursor:pointer;
- transition:.2s;
+ border:0;border-radius:10px;padding:12px 15px;
+ background:#00c9ed;color:#00121b;font-weight:bold;
+ cursor:pointer;
 }
-button:hover{background:#68eaff;transform:translateY(-1px)}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button:hover{background:#68eaff}
 .secondary{background:#18364d;color:white}
-.danger{background:#572b3a;color:white}
 .bottom{
  display:flex;justify-content:space-between;
- align-items:center;margin-top:14px;
- color:var(--muted);font-size:12px;gap:10px;flex-wrap:wrap;
+ align-items:center;margin-top:12px;color:#829bad;
+ font-size:12px;gap:8px;flex-wrap:wrap;
 }
 .note-item{
- background:#12273a;padding:11px;border-radius:9px;
+ background:#12273a;padding:10px;border-radius:8px;
  margin:8px 0;display:flex;justify-content:space-between;
- gap:9px;align-items:center;overflow-wrap:anywhere;
+ gap:8px;overflow-wrap:anywhere;
 }
-.note-item button{padding:6px 10px}
-.full{width:100%;margin-top:10px}
-.small{font-size:12px;color:var(--muted)}
-.typing{color:var(--cyan);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.35}}
-@keyframes glow{
- 0%,100%{box-shadow:0 0 10px #00d9ff33}
- 50%{box-shadow:0 0 28px #00d9ff66}
-}
-.logo{animation:glow 3s infinite}
-textarea{resize:vertical}
+.note-item button{padding:5px 9px}
+.small{font-size:12px;color:#829bad}
+.full{width:100%;margin-top:8px}
 @media(max-width:650px){
  .grid{grid-template-columns:1fr}
  .container{padding:10px}
  .controls{flex-wrap:wrap}
  .controls input{flex-basis:100%}
  .controls button{flex:1}
- #chat{height:50vh;min-height:300px}
- .logo{font-size:28px}
- .time{font-size:27px}
- .user{margin-left:5%}
- .bot{margin-right:5%}
+ #chat{height:45vh}
 }
 </style>
 </head>
@@ -121,82 +81,79 @@ textarea{resize:vertical}
 <body>
 
 <header>
-<h1 class="logo">J.A.R.V.I.S</h1>
-<div class="tagline">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+<h1>J.A.R.V.I.S</h1>
 <div class="status">● KATTACKWAL AI SYSTEM</div>
 </header>
 
 <div class="container">
 
 <div class="grid">
- <div class="panel clock">
-  <div class="section-title">SYSTEM TIME</div>
-  <div class="time" id="clock">00:00:00</div>
-  <div class="date" id="date"></div>
- </div>
 
- <div class="panel clock">
-  <div class="section-title">CONNECTION STATUS</div>
-  <div class="time" style="font-size:23px" id="online">READY</div>
-  <div class="date" id="connection">Waiting for interaction</div>
- </div>
+<div class="panel clock">
+<div class="section-title">SYSTEM TIME</div>
+<div class="time" id="clock">00:00:00</div>
+<div class="date" id="date"></div>
+</div>
+
+<div class="panel clock">
+<div class="section-title">SYSTEM STATUS</div>
+<div class="time" style="font-size:23px">ONLINE</div>
+<div class="date" id="connection">Waiting for interaction</div>
+</div>
+
 </div>
 
 <div class="panel">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-  <h3 class="section-title">AI CONVERSATION</h3>
-  <button class="secondary" onclick="clearChat()">NEW CHAT ↻</button>
- </div>
+<h3 class="section-title">AI CONVERSATION</h3>
 
- <div id="chat">
-  <div class="msg bot">Systems online. Main JARVIS hoon.
-Hindi, Hinglish ya English mein baat kijiye.</div>
- </div>
+<div id="chat">
+<div class="msg bot">
+Systems online. Main JARVIS hoon.
+Hindi, Hinglish ya English mein baat kijiye.
+</div>
+</div>
 
- <div class="controls">
-  <input id="message" placeholder="Ask JARVIS anything..." autocomplete="off">
-  <button id="mic" onclick="startVoice()">🎤</button>
-  <button id="send" onclick="sendMessage()">SEND ➤</button>
- </div>
+<div class="controls">
+<input id="message" placeholder="Ask JARVIS anything..." autocomplete="off">
+<button onclick="startVoice()">🎤</button>
+<button onclick="sendMessage()">SEND</button>
+</div>
 
- <div class="bottom">
-  <span id="status">● SYSTEM READY</span>
-  <div>
-   <button class="secondary" onclick="toggleSpeech()" id="voiceToggle">VOICE: ON</button>
-   <button class="secondary" onclick="clearHistory()">CLEAR HISTORY</button>
-  </div>
- </div>
+<div class="bottom">
+<span id="status">SYSTEM READY</span>
+<div>
+<button class="secondary" onclick="toggleSpeech()" id="voiceToggle">VOICE: ON</button>
+<button class="secondary" onclick="clearChat()">CLEAR CHAT</button>
+</div>
+</div>
 </div>
 
 <div class="grid">
- <div class="panel">
-  <h3 class="section-title">PERSONAL NOTES</h3>
-  <textarea id="noteInput" rows="3" placeholder="Write your notes..."></textarea>
-  <button class="full" onclick="addNote()">+ SAVE NOTE</button>
-  <div id="notes"></div>
- </div>
 
- <div class="panel">
-  <h3 class="section-title">TO-DO LIST</h3>
-  <input id="taskInput" placeholder="Enter a task...">
-  <button class="full" onclick="addTask()">+ ADD TASK</button>
-  <div id="tasks"></div>
- </div>
+<div class="panel">
+<h3 class="section-title">PERSONAL NOTES</h3>
+<textarea id="noteInput" rows="3" placeholder="Write your notes..."></textarea>
+<button class="full" onclick="addNote()">SAVE NOTE</button>
+<div id="notes"></div>
 </div>
 
-<div class="bottom" style="justify-content:center;padding:12px">
- KATTACKWAL AI SYSTEM © 2026
+<div class="panel">
+<h3 class="section-title">TO-DO LIST</h3>
+<input id="taskInput" placeholder="Enter a task...">
+<button class="full" onclick="addTask()">ADD TASK</button>
+<div id="tasks"></div>
 </div>
+
+</div>
+
 </div>
 
 <script>
 const chat=document.getElementById("chat");
 const input=document.getElementById("message");
 const statusText=document.getElementById("status");
-const sendBtn=document.getElementById("send");
 
 let speechEnabled=true;
-let busy=false;
 
 function updateClock(){
  const now=new Date();
@@ -238,7 +195,7 @@ function loadHistory(){
 }
 
 function speak(text){
- if(!speechEnabled||!("speechSynthesis" in window))return;
+ if(!speechEnabled || !("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(text);
  utterance.lang="hi-IN";
@@ -250,12 +207,11 @@ function toggleSpeech(){
  speechEnabled=!speechEnabled;
  document.getElementById("voiceToggle").textContent=
  speechEnabled?"VOICE: ON":"VOICE: OFF";
- if(!speechEnabled&&window.speechSynthesis)
+ if(!speechEnabled && window.speechSynthesis)
  window.speechSynthesis.cancel();
 }
 
 async function sendMessage(){
- if(busy)return;
  const message=input.value.trim();
  if(!message)return;
 
@@ -263,12 +219,7 @@ async function sendMessage(){
  addMessage(message,"user");
 
  const waiting=addMessage("JARVIS is thinking...","bot");
- waiting.classList.add("typing");
-
- busy=true;
- sendBtn.disabled=true;
- statusText.textContent="● PROCESSING...";
- document.getElementById("online").textContent="BUSY";
+ statusText.textContent="PROCESSING...";
  document.getElementById("connection").textContent="Processing request";
  saveHistory();
 
@@ -283,23 +234,18 @@ async function sendMessage(){
  if(!response.ok)throw new Error(data.error||"Server error");
 
  const reply=data.reply||"No response received.";
- waiting.classList.remove("typing");
  waiting.textContent=reply;
  speak(reply);
  document.getElementById("connection").textContent="Response received";
 
  }catch(error){
- waiting.classList.remove("typing");
  waiting.textContent="Backend connection failed. Please check the AI server.";
  document.getElementById("connection").textContent="Backend unavailable";
- }finally{
- busy=false;
- sendBtn.disabled=false;
- statusText.textContent="● SYSTEM READY";
- document.getElementById("online").textContent="READY";
+ }
+
+ statusText.textContent="SYSTEM READY";
  saveHistory();
  chat.scrollTop=chat.scrollHeight;
- }
 }
 
 function startVoice(){
@@ -314,49 +260,44 @@ function startVoice(){
  const recognition=new SpeechRecognition();
  recognition.lang="en-IN";
  recognition.interimResults=false;
- recognition.onstart=()=>{
- statusText.textContent="● LISTENING...";
- };
+ recognition.onstart=()=>statusText.textContent="LISTENING...";
+
  recognition.onresult=(event)=>{
  input.value=event.results[0][0].transcript;
- statusText.textContent="● VOICE RECEIVED";
+ statusText.textContent="VOICE RECEIVED";
  sendMessage();
  };
+
  recognition.onerror=()=>{
- statusText.textContent="● MIC ERROR";
+ statusText.textContent="MIC ERROR";
  };
+
  recognition.onend=()=>{
- if(statusText.textContent==="● LISTENING...")
- statusText.textContent="● SYSTEM READY";
+ if(statusText.textContent==="LISTENING...")
+ statusText.textContent="SYSTEM READY";
  };
+
  recognition.start();
 }
 
 function clearChat(){
- if(!confirm("Start a new chat?"))return;
+ if(!confirm("Clear all chat history?"))return;
  chat.innerHTML="";
- addMessage("New conversation started. Systems ready.","bot");
+ localStorage.removeItem("jarvis_history");
+ addMessage("Chat cleared. Systems ready.","bot");
  saveHistory();
 }
 
-function clearHistory(){
- if(!confirm("Delete saved chat history?"))return;
- localStorage.removeItem("jarvis_history");
- chat.innerHTML="";
- addMessage("Chat history cleared. Systems ready.","bot");
-}
-
 function addNote(){
- const box=document.getElementById("noteInput");
- const value=box.value.trim();
+ const input=document.getElementById("noteInput");
+ const value=input.value.trim();
  if(!value)return;
- try{
+
  const notes=JSON.parse(localStorage.getItem("jarvis_notes")||"[]");
  notes.push(value);
  localStorage.setItem("jarvis_notes",JSON.stringify(notes));
- box.value="";
+ input.value="";
  renderNotes();
- }catch(e){alert("Unable to save note.");}
 }
 
 function renderNotes(){
@@ -381,25 +322,26 @@ function renderNotes(){
 }
 
 function addTask(){
- const box=document.getElementById("taskInput");
- const value=box.value.trim();
+ const input=document.getElementById("taskInput");
+ const value=input.value.trim();
  if(!value)return;
- try{
+
  const tasks=JSON.parse(localStorage.getItem("jarvis_tasks")||"[]");
  tasks.push({text:value,done:false});
  localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
- box.value="";
+ input.value="";
  renderTasks();
- }catch(e){alert("Unable to save task.");}
 }
 
 function renderTasks(){
  const tasks=JSON.parse(localStorage.getItem("jarvis_tasks")||"[]");
  const box=document.getElementById("tasks");
  box.innerHTML="";
+
  tasks.forEach((task,index)=>{
  const div=document.createElement("div");
  div.className="note-item";
+
  const label=document.createElement("span");
  label.textContent=(task.done?"✓ ":"○ ")+task.text;
  label.style.cursor="pointer";
@@ -409,6 +351,7 @@ function renderTasks(){
  localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
  renderTasks();
  };
+
  const btn=document.createElement("button");
  btn.textContent="×";
  btn.onclick=()=>{
@@ -416,6 +359,7 @@ function renderTasks(){
  localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
  renderTasks();
  };
+
  div.append(label,btn);
  box.appendChild(div);
  });
