@@ -62,10 +62,9 @@ button:hover{background:#68eaff}
 .note-item{
  background:#12273a;padding:10px;border-radius:8px;
  margin:8px 0;display:flex;justify-content:space-between;
- gap:8px;overflow-wrap:anywhere;
+ align-items:center;gap:8px;overflow-wrap:anywhere;
 }
 .note-item button{padding:5px 9px}
-.small{font-size:12px;color:#829bad}
 .full{width:100%;margin-top:8px}
 @media(max-width:650px){
  .grid{grid-template-columns:1fr}
@@ -107,14 +106,12 @@ button:hover{background:#68eaff}
 <h3 class="section-title">AI CONVERSATION</h3>
 
 <div id="chat">
-<div class="msg bot">
-Systems online. Main JARVIS hoon.
-Hindi, Hinglish ya English mein baat kijiye.
-</div>
+<div class="msg bot">Systems online. Main JARVIS hoon.
+Hindi, Hinglish ya English mein baat kijiye.</div>
 </div>
 
 <div class="controls">
-<input id="message" placeholder="Ask JARVIS anything..." autocomplete="off">
+<input id="message" placeholder="Ask JARVIS anything..." autocomplete="off" onkeypress="if(event.key==='Enter') sendMessage()">
 <button onclick="startVoice()">🎤</button>
 <button onclick="sendMessage()">SEND</button>
 </div>
@@ -139,7 +136,7 @@ Hindi, Hinglish ya English mein baat kijiye.
 
 <div class="panel">
 <h3 class="section-title">TO-DO LIST</h3>
-<input id="taskInput" placeholder="Enter a task...">
+<input id="taskInput" placeholder="Enter a task..." onkeypress="if(event.key==='Enter') addTask()">
 <button class="full" onclick="addTask()">ADD TASK</button>
 <div id="tasks"></div>
 </div>
@@ -157,11 +154,9 @@ let speechEnabled=true;
 
 function updateClock(){
  const now=new Date();
- document.getElementById("clock").textContent=
- now.toLocaleTimeString("en-IN");
- document.getElementById("date").textContent=
- now.toLocaleDateString("en-IN",{
- weekday:"long",day:"numeric",month:"long",year:"numeric"
+ document.getElementById("clock").textContent=now.toLocaleTimeString("en-IN");
+ document.getElementById("date").textContent=now.toLocaleDateString("en-IN",{
+  weekday:"long",day:"numeric",month:"long",year:"numeric"
  });
 }
 updateClock();
@@ -178,19 +173,19 @@ function addMessage(text,type){
 
 function saveHistory(){
  const messages=[...chat.querySelectorAll(".msg")].map(m=>({
- text:m.textContent,
- type:m.classList.contains("user")?"user":"bot"
+  text:m.textContent,
+  type:m.classList.contains("user")?"user":"bot"
  }));
  localStorage.setItem("jarvis_history",JSON.stringify(messages));
 }
 
 function loadHistory(){
  try{
- const saved=JSON.parse(localStorage.getItem("jarvis_history")||"[]");
- if(saved.length){
- chat.innerHTML="";
- saved.forEach(m=>addMessage(m.text,m.type));
- }
+  const saved=JSON.parse(localStorage.getItem("jarvis_history")||"[]");
+  if(saved.length){
+   chat.innerHTML="";
+   saved.forEach(m=>addMessage(m.text,m.type));
+  }
  }catch(e){}
 }
 
@@ -205,10 +200,8 @@ function speak(text){
 
 function toggleSpeech(){
  speechEnabled=!speechEnabled;
- document.getElementById("voiceToggle").textContent=
- speechEnabled?"VOICE: ON":"VOICE: OFF";
- if(!speechEnabled && window.speechSynthesis)
- window.speechSynthesis.cancel();
+ document.getElementById("voiceToggle").textContent=speechEnabled?"VOICE: ON":"VOICE: OFF";
+ if(!speechEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
 async function sendMessage(){
@@ -224,23 +217,23 @@ async function sendMessage(){
  saveHistory();
 
  try{
- const response=await fetch("/chat",{
- method:"POST",
- headers:{"Content-Type":"application/json"},
- body:JSON.stringify({message:message})
- });
+  const response=await fetch("/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:message})
+  });
 
- const data=await response.json();
- if(!response.ok)throw new Error(data.error||"Server error");
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Server error");
 
- const reply=data.reply||"No response received.";
- waiting.textContent=reply;
- speak(reply);
- document.getElementById("connection").textContent="Response received";
+  const reply=data.reply||"No response received.";
+  waiting.textContent=reply;
+  speak(reply);
+  document.getElementById("connection").textContent="Response received";
 
  }catch(error){
- waiting.textContent="Backend connection failed. Please check the AI server.";
- document.getElementById("connection").textContent="Backend unavailable";
+  waiting.textContent="Error: "+error.message;
+  document.getElementById("connection").textContent="Error occurred";
  }
 
  statusText.textContent="SYSTEM READY";
@@ -249,34 +242,24 @@ async function sendMessage(){
 }
 
 function startVoice(){
- const SpeechRecognition=
- window.SpeechRecognition||window.webkitSpeechRecognition;
-
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){
- alert("Voice input is not supported. Please use Chrome.");
- return;
+  alert("Voice input is not supported. Please use Chrome.");
+  return;
  }
-
  const recognition=new SpeechRecognition();
  recognition.lang="en-IN";
  recognition.interimResults=false;
  recognition.onstart=()=>statusText.textContent="LISTENING...";
-
  recognition.onresult=(event)=>{
- input.value=event.results[0][0].transcript;
- statusText.textContent="VOICE RECEIVED";
- sendMessage();
+  input.value=event.results[0][0].transcript;
+  statusText.textContent="VOICE RECEIVED";
+  sendMessage();
  };
-
- recognition.onerror=()=>{
- statusText.textContent="MIC ERROR";
- };
-
+ recognition.onerror=()=>statusText.textContent="MIC ERROR";
  recognition.onend=()=>{
- if(statusText.textContent==="LISTENING...")
- statusText.textContent="SYSTEM READY";
+  if(statusText.textContent==="LISTENING...") statusText.textContent="SYSTEM READY";
  };
-
  recognition.start();
 }
 
@@ -289,14 +272,13 @@ function clearChat(){
 }
 
 function addNote(){
- const input=document.getElementById("noteInput");
- const value=input.value.trim();
+ const noteInput=document.getElementById("noteInput");
+ const value=noteInput.value.trim();
  if(!value)return;
-
  const notes=JSON.parse(localStorage.getItem("jarvis_notes")||"[]");
  notes.push(value);
  localStorage.setItem("jarvis_notes",JSON.stringify(notes));
- input.value="";
+ noteInput.value="";
  renderNotes();
 }
 
@@ -305,31 +287,30 @@ function renderNotes(){
  const box=document.getElementById("notes");
  box.innerHTML="";
  notes.forEach((note,index)=>{
- const div=document.createElement("div");
- div.className="note-item";
- const span=document.createElement("span");
- span.textContent=note;
- const btn=document.createElement("button");
- btn.textContent="×";
- btn.onclick=()=>{
- notes.splice(index,1);
- localStorage.setItem("jarvis_notes",JSON.stringify(notes));
- renderNotes();
- };
- div.append(span,btn);
- box.appendChild(div);
+  const div=document.createElement("div");
+  div.className="note-item";
+  const span=document.createElement("span");
+  span.textContent=note;
+  const btn=document.createElement("button");
+  btn.textContent="×";
+  btn.onclick=()=>{
+   notes.splice(index,1);
+   localStorage.setItem("jarvis_notes",JSON.stringify(notes));
+   renderNotes();
+  };
+  div.append(span,btn);
+  box.appendChild(div);
  });
 }
 
 function addTask(){
- const input=document.getElementById("taskInput");
- const value=input.value.trim();
+ const taskInput=document.getElementById("taskInput");
+ const value=taskInput.value.trim();
  if(!value)return;
-
  const tasks=JSON.parse(localStorage.getItem("jarvis_tasks")||"[]");
- tasks.push({text:value,done:false});
+ tasks.push(value);
  localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
- input.value="";
+ taskInput.value="";
  renderTasks();
 }
 
@@ -337,43 +318,27 @@ function renderTasks(){
  const tasks=JSON.parse(localStorage.getItem("jarvis_tasks")||"[]");
  const box=document.getElementById("tasks");
  box.innerHTML="";
-
  tasks.forEach((task,index)=>{
- const div=document.createElement("div");
- div.className="note-item";
-
- const label=document.createElement("span");
- label.textContent=(task.done?"✓ ":"○ ")+task.text;
- label.style.cursor="pointer";
- if(task.done)label.style.textDecoration="line-through";
- label.onclick=()=>{
- tasks[index].done=!tasks[index].done;
- localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
- renderTasks();
- };
-
- const btn=document.createElement("button");
- btn.textContent="×";
- btn.onclick=()=>{
- tasks.splice(index,1);
- localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
- renderTasks();
- };
-
- div.append(label,btn);
- box.appendChild(div);
+  const div=document.createElement("div");
+  div.className="note-item";
+  const span=document.createElement("span");
+  span.textContent=task;
+  const btn=document.createElement("button");
+  btn.textContent="✓";
+  btn.onclick=()=>{
+   tasks.splice(index,1);
+   localStorage.setItem("jarvis_tasks",JSON.stringify(tasks));
+   renderTasks();
+  };
+  div.append(span,btn);
+  box.appendChild(div);
  });
 }
-
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
-});
 
 loadHistory();
 renderNotes();
 renderTasks();
 </script>
-
 </body>
 </html>
 
