@@ -26,14 +26,10 @@ def chat():
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
-    # --- API CONFIGURATION (Apni API ke hisaab se yahan URL aur Model rakhein) ---
-    # Groq ke liye: "https://groq.com" (Model: "llama-3.3-70b-versatile")
-    # OpenAI ke liye: "https://openai.com" (Model: "gpt-4o-mini")
-    # OpenRouter ke liye: "https://openrouter.ai" (Model: "openai/gpt-4o-mini")
-    # Gemini ke liye: "https://googleapis.com" (Model: "gemini-2.5-flash")
+  
     
-    url = "https://groq.com"
-    model_name = "llama-3.3-70b-versatile"
+    url =  "https://googleapis.com"
+    model_name = "gemini-3.5-flash"
 
     headers = {
         "Authorization": f"Bearer {API_KEY}",
