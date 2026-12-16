@@ -24,7 +24,7 @@ h1{color:#00d9ff;letter-spacing:6px;margin:5px}
 .user{background:#12405c;margin-left:12%}
 .bot{background:#17283d;margin-right:12%}
 .controls{display:flex;gap:8px;margin-top:12px}
-input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #176080;background:#081321;color:white;font-size:14px}
+input,textarea,select{width:100%;padding:13px;border-radius:10px;border:1px solid #176080;background:#081321;color:white;font-size:14px}
 .controls input{flex:1;min-width:0}
 button{border:0;border-radius:10px;padding:12px 15px;background:#00c9ed;color:#00121b;font-weight:bold;cursor:pointer}
 button:hover{background:#68eaff}
@@ -69,7 +69,8 @@ button:hover{background:#68eaff}
 </div>
 <div class="bottom">
 <span id="status">SYSTEM READY</span>
-<div>
+<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+<select id="voiceSelect" style="width:auto; max-width:180px; padding:8px; font-size:12px;"></select>
 <button class="secondary" id="voiceToggle">VOICE: ON</button>
 <button class="secondary" id="clearBtn">CLEAR CHAT</button>
 </div>
@@ -96,23 +97,44 @@ button:hover{background:#68eaff}
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const statusText = document.getElementById("status");
+const voiceSelect = document.getElementById("voiceSelect");
 let speechEnabled = true;
-let selectedVoice = null;
+let allVoices = new Array();
 let greeted = false;
 const welcomeMsg = "Hello! Mujhe Kattackwal ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
 
 function loadVoices() {
   if (!("speechSynthesis" in window)) return;
-  const voices = window.speechSynthesis.getVoices();
-  selectedVoice =
-    voices.find(v => v.lang.includes("hi-IN") && (v.name.includes("Google") || v.name.includes("Swara") || v.name.includes("Female"))) ||
-    voices.find(v => v.lang.includes("en-IN") && (v.name.includes("Neerja") || v.name.includes("Heera") || v.name.includes("Female") || v.name.includes("Google"))) ||
-    voices.find(v => v.lang.includes("hi-IN") || v.lang.includes("en-IN"));
+  allVoices = window.speechSynthesis.getVoices();
+  voiceSelect.innerHTML = "";
+  let bestIndex = 0;
+
+  allVoices.forEach((v, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = v.name + " (" + v.lang + ")";
+    voiceSelect.appendChild(opt);
+
+    if (v.lang.includes("hi-IN") && (v.name.includes("Google") || v.name.includes("Swara") || v.name.includes("Female"))) {
+      bestIndex = i;
+    } else if (bestIndex === 0 && (v.lang.includes("hi-IN") || v.lang.includes("en-IN"))) {
+      bestIndex = i;
+    }
+  });
+
+  if (allVoices.length > 0) {
+    voiceSelect.value = bestIndex;
+  }
 }
+
 if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = loadVoices;
   loadVoices();
 }
+
+voiceSelect.onchange = () => {
+  speak("Hello! Yeh meri nayi aawaz hai.");
+};
 
 function updateClock() {
   const now = new Date();
@@ -155,9 +177,10 @@ function speak(text) {
   window.speechSynthesis.cancel();
   const cleanText = text.replace(/[*#_~`]/g, "");
   const utterance = new SpeechSynthesisUtterance(cleanText);
-  if (selectedVoice) utterance.voice = selectedVoice;
-  utterance.lang = "hi-IN";
-  utterance.pitch = 1.08;
+  if (allVoices[voiceSelect.value]) {
+    utterance.voice = allVoices[voiceSelect.value];
+  }
+  utterance.pitch = 1.05;
   utterance.rate = 1.02;
   window.speechSynthesis.speak(utterance);
 }
@@ -248,20 +271,19 @@ function renderNotes() {
     div.className = "note-item";
     const span = document.createElement("span");
     span.textContent = note;
-    const btn = document.createElement("button");
-    btn.textContent = "×";
-    btn.onclick = () => { notes.splice(index, 1); localStorage.setItem("jarvis_notes", JSON.stringify(notes)); renderNotes(); };
-    div.append(span, btn);
-    box.appendChild(div);
-  });
+const btn = document.createElement("button");
+btn.textContent = "×";
+btn.onclick = () => { notes.splice(index, 1); localStorage.setItem("jarvis_notes", JSON.stringify(notes)); renderNotes(); };
+div.append(span, btn);
+box.appendChild(div);
+});
 }
-
 document.getElementById("saveNoteBtn").onclick = () => {
-  const noteInput = document.getElementById("noteInput");
-  const value = noteInput.value.trim();
-  if (!value) return;
-  const raw = localStorage.getItem("jarvis_notes");
-  const notes = raw ? JSON.parse(raw) : new Array();
+const noteInput = document.getElementById("noteInput");
+const value = noteInput.value.trim();
+if (!value) return;
+const raw = localStorage.getItem("jarvis_notes");
+const notes = raw ? JSON.parse(raw) : new Array();
 notes.push(value);
 localStorage.setItem("jarvis_notes", JSON.stringify(notes));
 noteInput.value = "";
