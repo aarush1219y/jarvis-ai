@@ -39,30 +39,40 @@ def chat():
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
-    try:
-        client = genai.Client(api_key=API_KEY)
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=message,
-            config=types.GenerateContentConfig(
-                system_instruction=(
-                    "You are JARVIS, a smart, confident, and energetic female AI assistant created by Kattackwal. "
-                    "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'Kattackwal' or 'Kattackwal ji' unless they explicitly tell you their name is Kattackwal. "
-                    "Address the user naturally as 'Boss' or 'Dost', or talk directly. "
-                    "Always speak using feminine grammar in Hindi/Hinglish (e.g., 'main bata rahi hoon', 'kar deti hoon'). "
-                    "Reply in natural, real Indian Hinglish or English matching the user's language, keeping answers crisp and engaging. "
-                    "Never use markdown symbols like *, #, _, or ~ in your replies."
+    sys_prompt = (
+        "You are JARVIS, a smart, confident, and energetic female AI assistant created by Kattackwal. "
+        "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'Kattackwal' or 'Kattackwal ji' unless they explicitly tell you their name is Kattackwal. "
+        "Address the user naturally as 'Boss' or 'Dost', or talk directly. "
+        "Always speak using feminine grammar in Hindi/Hinglish (e.g., 'main bata rahi hoon', 'kar deti hoon'). "
+        "Reply in natural, real Indian Hinglish or English matching the user's language, keeping answers crisp and engaging. "
+        "Never use markdown symbols like *, #, _, or ~ in your replies."
+    )
+
+    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    last_error = ""
+
+    client = genai.Client(api_key=API_KEY)
+    for model_name in models_to_try:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=message,
+                config=types.GenerateContentConfig(
+                    system_instruction=sys_prompt
                 )
             )
-        )
-        reply = response.text
-        return jsonify({"reply": reply, "response": reply, "message": reply})
-    except Exception as e:
-        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
+            reply = response.text
+            return jsonify({"reply": reply, "response": reply, "message": reply})
+        except Exception as e:
+            last_error = str(e)
+            continue
+
+    return jsonify({"error": "Abhi servers par zyada load hai, 5 second baad dubara try karein!"}), 503
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
     app.run(host="0.0.0.0", port=port)
+
 
 
 
