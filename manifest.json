@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "JARVIS by Kattackwal",
   "short_name": "JARVIS AI",
   "description": "Smart Indian AI Voice Assistant created by Kattackwal.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#01040a",
   "theme_color": "#00f3ff",
@@ -10,7 +12,8 @@
     {
       "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
