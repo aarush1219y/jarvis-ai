@@ -48,7 +48,7 @@ def chat():
         "Never use markdown symbols like *, #, _, or ~ in your replies."
     )
 
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    models_to_try = ["gemini-3.5-flash-lite"]
     last_error = ""
 
     client = genai.Client(api_key=API_KEY)
