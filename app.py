@@ -12,6 +12,14 @@ def home():
     return send_from_directory(".", "index.html")
 
 @app.get("/health")
+@app.get("/manifest.json")
+def manifest():
+    return send_from_directory(".", "manifest.json")
+
+@app.get("/sw.js")
+def service_worker():
+    return send_from_directory(".", "sw.js")
+
 def health():
     return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
 
