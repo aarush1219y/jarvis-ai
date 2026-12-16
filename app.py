@@ -1,4 +1,6 @@
 import os
+import zlib
+import struct
 from flask import Flask, jsonify, request, send_from_directory
 from google import genai
 from google.genai import types
@@ -7,21 +9,62 @@ app = Flask(__name__)
 
 API_KEY = os.environ.get("AI_API_KEY")
 
+def make_png(size=512):
+    raw = bytearray()
+    c = size // 2
+    for y in range(size):
+        raw.append(0)
+        for x in range(size):
+            d = ((x - c)**2 + (y - c)**2) ** 0.5
+            if d < size * 0.16:
+                raw.extend((255, 255, 255, 255))
+            elif d < size * 0.28 or (size * 0.34 < d < size * 0.39):
+                raw.extend((0, 243, 255, 255))
+            else:
+                raw.extend((2, 6, 15, 255))
+    def chunk(tag, data):
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+    ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+
 @app.get("/")
 def home():
     return send_from_directory(".", "index.html")
 
 @app.get("/health")
+def health():
+    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
+
+@app.get("/icon.png")
+def app_icon():
+    return make_png(512), 200, {"Content-Type": "image/png"}
+
 @app.get("/manifest.json")
 def manifest():
-    return send_from_directory(".", "manifest.json")
+    return jsonify({
+        "id": "/",
+        "name": "JARVIS by Kattackwal",
+        "short_name": "JARVIS AI",
+        "description": "Smart Indian AI Voice Assistant created by Kattackwal.",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#01040a",
+        "theme_color": "#00f3ff",
+        "icons": [
+            {
+                "src": "/icon.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
+            }
+        ]
+    })
 
 @app.get("/sw.js")
 def service_worker():
-    return send_from_directory(".", "sw.js")
-
-def health():
-    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
+    js = 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));'
+    return js, 200, {"Content-Type": "application/javascript"}
 
 @app.get("/sitemap.xml")
 def sitemap():
@@ -40,6 +83,7 @@ def sitemap():
 def chat():
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
+    history = data.get("history") or []
 
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
@@ -47,42 +91,36 @@ def chat():
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
-    sys_prompt = (
-        "You are JARVIS, a smart, confident, and energetic female AI assistant created by Kattackwal. "
-        "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'Kattackwal' or 'Kattackwal ji' unless they explicitly tell you their name is Kattackwal. "
-        "Address the user naturally as 'Boss' or 'Dost', or talk directly. "
-        "Always speak using feminine grammar in Hindi/Hinglish (e.g., 'main bata rahi hoon', 'kar deti hoon'). "
-        "Reply in natural, real Indian Hinglish or English matching the user's language, keeping answers crisp and engaging. "
-        "Never use markdown symbols like *, #, _, or ~ in your replies."
-    )
+    try:
+        client = genai.Client(api_key=API_KEY)
+        
+        conversation = ""
+        for item in history[-10:]:
+            role = "User" if item.get("type") == "user" else "JARVIS"
+            conversation += f"{role}: {item.get('text', '')}\n"
 
-    models_to_try = ["gemini-3.5-flash-lite"]
-    last_error = ""
+        full_prompt = f"{conversation}User: {message}\nJARVIS:" if conversation else message
 
-    client = genai.Client(api_key=API_KEY)
-    for model_name in models_to_try:
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=message,
-                config=types.GenerateContentConfig(
-                    system_instruction=sys_prompt
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=full_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are JARVIS, a smart, confident, and energetic female AI assistant created by Kattackwal. "
+                    "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'Kattackwal' or 'Kattackwal ji' unless they explicitly tell you their name is Kattackwal. "
+                    "Address the user naturally as 'Boss' or 'Dost', or talk directly. "
+                    "Always speak using feminine grammar in Hindi/Hinglish (e.g., 'main bata rahi hoon', 'kar deti hoon'). "
+                    "Use the conversation history provided to remember past context naturally. "
+                    "Reply in natural, real Indian Hinglish or English matching the user's language, keeping answers crisp and engaging. "
+                    "Never use markdown symbols like *, #, _, or ~ in your replies."
                 )
             )
-            reply = response.text
-            return jsonify({"reply": reply, "response": reply, "message": reply})
-        except Exception as e:
-            last_error = str(e)
-            continue
-
-    return jsonify({"error": "Abhi servers par zyada load hai, 5 second baad dubara try karein!"}), 503
+        )
+        reply = response.text
+        return jsonify({"reply": reply, "response": reply, "message": reply})
+    except Exception as e:
+        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
     app.run(host="0.0.0.0", port=port)
-
-
-
-
-
-
