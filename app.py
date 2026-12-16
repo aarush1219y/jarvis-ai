@@ -18,14 +18,17 @@ def health():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+    ns = "http://sitemaps.org" + "/schemas/sitemap/0.9"
+    site_url = "https://jarvis-ai-5-3707.onrender.com/"
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="{ns}">
   <url>
-    <loc>https://jarvis-ai-5-3707.onrender.com/</loc>
+    <loc>{site_url}</loc>
     <priority>1.0</priority>
   </url>
 </urlset>"""
     return xml, 200, {"Content-Type": "application/xml"}
+
 
 @app.post("/chat")
 def chat():
