@@ -16,6 +16,17 @@ def home():
 def health():
     return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
 
+@app.get("/sitemap.xml")
+def sitemap():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>https://jarvis-ai-5-3707.onrender.com/</loc>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return xml, 200, {"Content-Type": "application/xml"}
+
 @app.post("/chat")
 def chat():
     data = request.get_json(silent=True) or {}
@@ -30,10 +41,15 @@ def chat():
     try:
         client = genai.Client(api_key=API_KEY)
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model="gemini-2.5-flash",
             contents=message,
             config=types.GenerateContentConfig(
-                system_instruction="You are JARVIS, a smart AI assistant created by Kattackwal. Reply clearly in Hindi, Hinglish, or English matching the user's language."
+                system_instruction=(
+                    "You are JARVIS, a smart, confident, and energetic female AI assistant created by Kattackwal. "
+                    "Always speak using feminine grammar in Hindi/Hinglish (e.g., 'main bata rahi hoon', 'kar deti hoon'). "
+                    "Reply in natural, real Indian Hinglish or English matching the user's language, keeping answers crisp and engaging. "
+                    "Never use markdown symbols like *, #, or _ in your replies."
+                )
             )
         )
         reply = response.text
@@ -48,5 +64,6 @@ def chat():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
     app.run(host="0.0.0.0", port=port)
+
 
 
