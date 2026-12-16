@@ -42,7 +42,7 @@ def chat():
     try:
         client = genai.Client(api_key=API_KEY)
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=message,
             config=types.GenerateContentConfig(
                 system_instruction=(
