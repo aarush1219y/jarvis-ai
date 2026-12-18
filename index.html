@@ -303,18 +303,52 @@ function loadHistory() {
   } catch (e) {}
 }
 
-function speak(text) {
-  if (!speechEnabled || !("speechSynthesis" in window)) return;
+let currentAudio = null;
+
+voiceSelect.innerHTML = `
+  <option value="hi-IN-SwaraNeural">Swara (Real Indian Hindi Girl)</option>
+  <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
+`;
+
+voiceSelect.onchange = () => {
+  speak("Hello! Yeh meri nayi Indian aawaz hai.");
+};
+
+function fallbackSpeak(text) {
+  if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const cleanText = text.replace(/[*#_~`]/g, "");
-  const utterance = new SpeechSynthesisUtterance(cleanText);
-  if (allVoices[voiceSelect.value]) {
-    utterance.voice = allVoices[voiceSelect.value];
-  }
-  utterance.pitch = 1.05;
-  utterance.rate = 1.02;
-  window.speechSynthesis.speak(utterance);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "hi-IN";
+  u.pitch = 1.1;
+  u.rate = 1.02;
+  window.speechSynthesis.speak(u);
 }
+
+async function speak(text) {
+  if (!speechEnabled) return;
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  const cleanText = text.replace(/[*#_~`]/g, "").trim();
+  if (!cleanText) return;
+
+  try {
+    const res = await fetch("/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: cleanText, voice: voiceSelect.value })
+    });
+    if (!res.ok) throw new Error("TTS failed");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    currentAudio = new Audio(url);
+    await currentAudio.play();
+  } catch (e) {
+    fallbackSpeak(cleanText);
+  }
+}
+
 
 document.body.addEventListener("click", () => {
   if (!greeted) {
@@ -363,7 +397,10 @@ input.onkeypress = (e) => { if (e.key === "Enter") sendMessage(); };
 document.getElementById("voiceToggle").onclick = () => {
   speechEnabled = !speechEnabled;
   document.getElementById("voiceToggle").textContent = speechEnabled ? "VOICE: ON" : "VOICE: OFF";
-  if (!speechEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (!speechEnabled) {
+    if (currentAudio) currentAudio.pause();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
 };
 
 document.getElementById("clearBtn").onclick = () => {
