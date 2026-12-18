@@ -231,10 +231,47 @@ let allVoices = new Array();
 let greeted = false;
 const welcomeMsg = "Hello! Mujhe Kattackwal ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
 
-function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
-  allVoices = window.speechSynthesis.getVoices();
-  voiceSelect.innerHTML = "";
+let currentAudio = null;
+
+voiceSelect.innerHTML = `
+  <option value="hi-IN-SwaraNeural">Swara (Indian Hindi Girl)</option>
+  <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
+`;
+
+voiceSelect.onchange = () => {
+  speak("Hello! Yeh meri nayi Indian aawaz hai.");
+};
+
+async function speak(text) {
+  if (!speechEnabled) return;
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  const cleanText = text.replace(/[*#_~`]/g, "").trim();
+  if (!cleanText) return;
+
+  try {
+    const res = await fetch("/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: cleanText, voice: voiceSelect.value })
+    });
+    if (!res.ok) throw new Error("Server TTS error");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    currentAudio = new Audio(url);
+    await currentAudio.play();
+  } catch (e) {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = "hi-IN";
+      window.speechSynthesis.speak(u);
+    }
+  }
+}
+
   let bestIndex = 0;
 
   allVoices.forEach((v, i) => {
