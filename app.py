@@ -1,7 +1,10 @@
 import os
+import io
 import zlib
 import struct
-from flask import Flask, jsonify, request, send_from_directory
+import asyncio
+import edge_tts
+from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
 
@@ -51,20 +54,12 @@ def manifest():
         "display": "standalone",
         "background_color": "#01040a",
         "theme_color": "#00f3ff",
-        "icons": [
-            {
-                "src": "/icon.png",
-                "sizes": "512x512",
-                "type": "image/png",
-                "purpose": "any maskable"
-            }
-        ]
+        "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
     })
 
 @app.get("/sw.js")
 def service_worker():
-    js = 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));'
-    return js, 200, {"Content-Type": "application/javascript"}
+    return 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));', 200, {"Content-Type": "application/javascript"}
 
 @app.get("/sitemap.xml")
 def sitemap():
@@ -79,6 +74,29 @@ def sitemap():
 </urlset>"""
     return xml, 200, {"Content-Type": "application/xml"}
 
+@app.post("/speak")
+def speak_audio():
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()
+    voice = data.get("voice") or "hi-IN-SwaraNeural"
+    if not text:
+        return jsonify({"error": "No text"}), 400
+
+    async def generate_voice():
+        communicate = edge_tts.Communicate(text, voice, rate="+5%")
+        audio_bytes = io.BytesIO()
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                audio_bytes.write(chunk["data"])
+        audio_bytes.seek(0)
+        return audio_bytes
+
+    try:
+        audio_stream = asyncio.run(generate_voice())
+        return send_file(audio_stream, mimetype="audio/mpeg")
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.post("/chat")
 def chat():
     data = request.get_json(silent=True) or {}
@@ -87,13 +105,11 @@ def chat():
 
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
-
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
     try:
         client = genai.Client(api_key=API_KEY)
-        
         conversation = ""
         for item in history[-10:]:
             role = "User" if item.get("type") == "user" else "JARVIS"
