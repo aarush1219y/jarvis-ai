@@ -9,14 +9,14 @@
 <link rel="manifest" href="/manifest.json">
 <style>
 :root {
-  --cyan: #00f3ff;
-  --blue: #0066ff;
-  --pink: #ff0055;
-  --green: #00ffa3;
-  --bg: #01040a;
-  --panel: rgba(6, 16, 36, 0.88);
-  --border: rgba(0, 243, 255, 0.4);
+  --cyan: #ffffff;
+  --blue: #d4d4d4;
+  --green: #ffffff;
+  --bg: #000000;
+  --panel: rgba(12, 12, 12, 0.94);
+  --border: rgba(255, 255, 255, 0.3);
 }
+
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--cyan) #020814; }
 body {
   margin: 0; background-color: var(--bg);
@@ -158,6 +158,15 @@ button:hover { box-shadow: 0 0 22px var(--cyan); transform: translateY(-1px); }
     <div class="hud-bar"></div><div class="hud-bar"></div><div class="hud-bar"></div>
     <div class="hud-bar"></div><div class="hud-bar"></div><div class="hud-bar"></div>
   </div>
+  <svg width="54" height="54" viewBox="0 0 64 64" fill="none" style="margin-bottom:6px; filter:drop-shadow(0 0 8px #fff);">
+  <rect x="14" y="18" width="36" height="28" rx="8" stroke="#FFF" stroke-width="3" fill="#000"/>
+  <line x1="32" y1="8" x2="32" y2="18" stroke="#FFF" stroke-width="3"/>
+  <circle cx="32" cy="7" r="3" fill="#FFF"/>
+  <circle cx="24" cy="30" r="3.5" fill="#FFF"/>
+  <circle cx="40" cy="30" r="3.5" fill="#FFF"/>
+  <line x1="25" y1="39" x2="39" y2="39" stroke="#FFF" stroke-width="2.5"/>
+</svg>
+
   <h1>J.A.R.V.I.S</h1>
   <div class="status">● KATTACKWAL NEURAL HUD OS</div>
 </header>
@@ -187,10 +196,13 @@ button:hover { box-shadow: 0 0 22px var(--cyan); transform: translateY(-1px); }
 <button id="sendBtn">SEND</button>
 </div>
 <div class="bottom">
+  
+
 <span id="status">SYSTEM READY</span>
 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
 <select id="voiceSelect" style="width:auto; max-width:210px; padding:8px; font-size:12px;">
   <option value="hi-IN-SwaraNeural">Swara (Indian Hindi Girl)</option>
+  <button type="button" class="secondary" onclick="window.open('https://whatsapp.com' + encodeURIComponent('JARVIS by Kattackwal try karo: ' + location.href))">📲 SHARE</button>
   <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
 </select>
 <button class="secondary" id="voiceToggle">VOICE: ON</button>
