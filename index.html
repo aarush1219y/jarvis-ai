@@ -1,19 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>JARVIS by Kattackwal</title>
-<link rel="manifest" href="/manifest.json">
-<script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js");
-}
-</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS by Kattackwal</title>
 <meta name="description" content="JARVIS by Kattackwal - Ek smart Indian AI Voice Assistant jo Hindi, Hinglish aur English mein baat karta hai. Created by Kattackwal.">
 <meta name="keywords" content="JARVIS by Kattackwal, Kattackwal AI, Indian AI Assistant, JARVIS Hindi AI">
+<link rel="manifest" href="/manifest.json">
 <style>
 :root {
   --cyan: #00f3ff;
@@ -35,9 +28,6 @@ body {
   background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
   color: #eafaff; font-family: 'Segoe UI', Roboto, Arial, sans-serif; overflow-x: hidden;
 }
-
-
-
 header {
   text-align: center; padding: 22px 15px 18px;
   border-bottom: 1px solid var(--border);
@@ -170,13 +160,6 @@ button:hover { box-shadow: 0 0 22px var(--cyan); transform: translateY(-1px); }
   </div>
   <h1>J.A.R.V.I.S</h1>
   <div class="status">● KATTACKWAL NEURAL HUD OS</div>
-  <button id="installBtn" style="display:none; margin-top:10px; padding:8px 16px; font-size:12px;">📲 INSTALL APP</button>
-  <div style="margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-  <a href="https://github.com/aarush1219y/jarvis-ai/releases/download/v1.0/JARVIS_by_Kattackwal.exe" download style="text-decoration:none; background:linear-gradient(135deg, #00f3ff, #0077ff); color:#01050c; padding:10px 18px; border-radius:10px; font-weight:bold; font-size:12px; letter-spacing:1px;">💻 DOWNLOAD FOR WINDOWS (.EXE)</a>
-  <a href="https://github.com/aarush1219y/jarvis-ai/releases/download/v1.0/app-release.apk" download style="text-decoration:none; background:linear-gradient(135deg, #00ffa3, #00b874); color:#01050c; padding:10px 18px; border-radius:10px; font-weight:bold; font-size:12px; letter-spacing:1px;">📱 DOWNLOAD FOR ANDROID (.APK)</a>
-</div>
-
-
 </header>
 
 <div class="container">
@@ -206,7 +189,10 @@ button:hover { box-shadow: 0 0 22px var(--cyan); transform: translateY(-1px); }
 <div class="bottom">
 <span id="status">SYSTEM READY</span>
 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-<select id="voiceSelect" style="width:auto; max-width:180px; padding:8px; font-size:12px;"></select>
+<select id="voiceSelect" style="width:auto; max-width:210px; padding:8px; font-size:12px;">
+  <option value="hi-IN-SwaraNeural">Swara (Indian Hindi Girl)</option>
+  <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
+</select>
 <button class="secondary" id="voiceToggle">VOICE: ON</button>
 <button class="secondary" id="clearBtn">CLEAR CHAT</button>
 </div>
@@ -220,86 +206,27 @@ button:hover { box-shadow: 0 0 22px var(--cyan); transform: translateY(-1px); }
 <button class="full" id="saveNoteBtn">SAVE NOTE</button>
 <div id="notes"></div>
 </div>
-```javascript
+<div class="panel">
+<h3 class="section-title">TO-DO LIST</h3>
+<input id="taskInput" placeholder="Enter a task...">
+<button class="full" id="addTaskBtn">ADD TASK</button>
+<div id="tasks"></div>
+</div>
+</div>
+</div>
 <script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const statusText = document.getElementById("status");
 const voiceSelect = document.getElementById("voiceSelect");
 let speechEnabled = true;
-let allVoices = new Array();
+let currentAudio = null;
 let greeted = false;
 const welcomeMsg = "Hello! Mujhe Kattackwal ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
-
-let currentAudio = null;
-
-voiceSelect.innerHTML = `
-  <option value="hi-IN-SwaraNeural">Swara (Indian Hindi Girl)</option>
-  <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
-`;
-
-voiceSelect.onchange = () => {
-  speak("Hello! Yeh meri nayi Indian aawaz hai.");
-};
-
-async function speak(text) {
-  if (!speechEnabled) return;
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
-  const cleanText = text.replace(/[*#_~`]/g, "").trim();
-  if (!cleanText) return;
-
-  try {
-    const res = await fetch("/speak", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: cleanText, voice: voiceSelect.value })
-    });
-    if (!res.ok) throw new Error("Server TTS error");
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    currentAudio = new Audio(url);
-    await currentAudio.play();
-  } catch (e) {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(cleanText);
-      u.lang = "hi-IN";
-      window.speechSynthesis.speak(u);
-    }
-  }
-}
-
-  let bestIndex = 0;
-
-  allVoices.forEach((v, i) => {
-    const opt = document.createElement("option");
-    opt.value = i;
-    opt.textContent = v.name + " (" + v.lang + ")";
-    voiceSelect.appendChild(opt);
-
-    if (v.lang.includes("hi-IN") && (v.name.includes("Google") || v.name.includes("Swara") || v.name.includes("Female"))) {
-      bestIndex = i;
-    } else if (bestIndex === 0 && (v.lang.includes("hi-IN") || v.lang.includes("en-IN"))) {
-      bestIndex = i;
-    }
-  });
-
-  if (allVoices.length > 0) {
-    voiceSelect.value = bestIndex;
-  }
-}
-
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = loadVoices;
-  loadVoices();
-}
-
-voiceSelect.onchange = () => {
-  speak("Hello! Yeh meri nayi aawaz hai.");
-};
 
 function updateClock() {
   const now = new Date();
@@ -340,27 +267,6 @@ function loadHistory() {
   } catch (e) {}
 }
 
-let currentAudio = null;
-
-voiceSelect.innerHTML = `
-  <option value="hi-IN-SwaraNeural">Swara (Real Indian Hindi Girl)</option>
-  <option value="en-IN-NeerjaNeural">Neerja (Indian English Girl)</option>
-`;
-
-voiceSelect.onchange = () => {
-  speak("Hello! Yeh meri nayi Indian aawaz hai.");
-};
-
-function fallbackSpeak(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "hi-IN";
-  u.pitch = 1.1;
-  u.rate = 1.02;
-  window.speechSynthesis.speak(u);
-}
-
 async function speak(text) {
   if (!speechEnabled) return;
   if (currentAudio) {
@@ -376,16 +282,25 @@ async function speak(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: cleanText, voice: voiceSelect.value })
     });
-    if (!res.ok) throw new Error("TTS failed");
+    if (!res.ok) throw new Error("Server TTS error");
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     currentAudio = new Audio(url);
     await currentAudio.play();
   } catch (e) {
-    fallbackSpeak(cleanText);
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = "hi-IN";
+      u.pitch = 1.08;
+      window.speechSynthesis.speak(u);
+    }
   }
 }
 
+voiceSelect.onchange = () => {
+  speak("Hello! Yeh meri nayi Indian aawaz hai.");
+};
 
 document.body.addEventListener("click", () => {
   if (!greeted) {
@@ -436,7 +351,7 @@ document.getElementById("voiceToggle").onclick = () => {
   document.getElementById("voiceToggle").textContent = speechEnabled ? "VOICE: ON" : "VOICE: OFF";
   if (!speechEnabled) {
     if (currentAudio) currentAudio.pause();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 };
 
@@ -530,6 +445,6 @@ document.getElementById("addTaskBtn").onclick = () => {
 loadHistory();
 renderNotes();
 renderTasks();
-  </script>
-  </body>
-  </html>
+</script>
+</body>
+</html>
