@@ -17,14 +17,14 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
+    return jsonify({"status": "online", "service": "AURA by Kattackwal"})
 
 @app.get("/manifest.json")
 def manifest():
     return jsonify({
         "id": "/",
-        "name": "JARVIS by Kattackwal",
-        "short_name": "JARVIS AI",
+        "name": "AURA by Kattackwal",
+        "short_name": "AURA AI",
         "description": "Smart Indian AI Voice Assistant created by Kattackwal.",
         "start_url": "/",
         "display": "standalone",
@@ -40,32 +40,38 @@ def service_worker():
 def speak_audio():
     data = request.get_json(silent=True) or {}
     raw_text = (data.get("text") or "").strip()
-    voice_choice = data.get("voice") or "hi-IN-AnanyaNeural"
+    voice_choice = data.get("voice") or "ananya"
     clean_text = re.sub(r'[^\w\s.,?!।\'-]', '', raw_text, flags=re.UNICODE).strip()
 
     if not clean_text:
         return jsonify({"error": "No text"}), 400
 
-    # Map voice choices to ultra-fast, natural Indian female neural voices
-    voice_map = {
-        "Aoede": "hi-IN-AnanyaNeural",
-        "Kore": "en-IN-NeerjaExpressiveNeural",
-        "Zephyr": "en-IN-AnanyaNeural",
-        "en-IN-NeerjaExpressiveNeural": "en-IN-NeerjaExpressiveNeural"
+    # Realistic Indian Lady Voice Profiles (Natural Pitch & Pace)
+    voice_profiles = {
+        "ananya": [("hi-IN-AnanyaNeural", "+4%", "+2Hz"), ("en-IN-NeerjaNeural", "+4%", "+2Hz"), ("hi-IN-SwaraNeural", "+4%", "+1Hz")],
+        "neerja": [("en-IN-NeerjaExpressiveNeural", "+3%", "+2Hz"), ("en-IN-NeerjaNeural", "+4%", "+2Hz"), ("hi-IN-AnanyaNeural", "+4%", "+2Hz")],
+        "kavya":  [("en-IN-AnanyaNeural", "+3%", "+3Hz"), ("hi-IN-AnanyaNeural", "+4%", "+3Hz"), ("hi-IN-SwaraNeural", "+4%", "+2Hz")]
     }
-    final_voice = voice_map.get(voice_choice, "hi-IN-AnanyaNeural")
+    candidates = voice_profiles.get(voice_choice, voice_profiles["ananya"])
 
-    async def fast_voice():
-        communicate = edge_tts.Communicate(clean_text, final_voice, rate="+6%", pitch="+2Hz")
-        audio_bytes = io.BytesIO()
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_bytes.write(chunk["data"])
-        audio_bytes.seek(0)
-        return audio_bytes
+    async def try_voices():
+        last_err = None
+        for v_name, v_rate, v_pitch in candidates:
+            try:
+                communicate = edge_tts.Communicate(clean_text, v_name, rate=v_rate, pitch=v_pitch)
+                audio_bytes = io.BytesIO()
+                async for chunk in communicate.stream():
+                    if chunk["type"] == "audio":
+                        audio_bytes.write(chunk["data"])
+                if audio_bytes.tell() > 0:
+                    audio_bytes.seek(0)
+                    return audio_bytes
+            except Exception as err:
+                last_err = err
+        raise last_err or Exception("Voice synthesis failed")
 
     try:
-        audio_stream = asyncio.run(fast_voice())
+        audio_stream = asyncio.run(try_voices())
         return send_file(audio_stream, mimetype="audio/mpeg")
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -84,19 +90,19 @@ def chat():
     try:
         client = genai.Client(api_key=API_KEY)
         conversation = ""
-        for item in history[-20:]:
-            role = "User" if item.get("type") == "user" else "JARVIS"
+        for item in history[-25:]:
+            role = "User" if item.get("type") == "user" else "AURA"
             conversation += f"{role}: {item.get('text', '')}\n"
 
-        full_prompt = f"{conversation}User: {message}\nJARVIS:" if conversation else message
+        full_prompt = f"{conversation}User: {message}\nAURA:" if conversation else message
 
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are JARVIS, a super-intelligent, sweet, warm, and charming Indian female AI assistant created by Kattackwal. "
-                    "Keep your answers crisp, natural, and conversational (2-3 sentences max unless asked for details) so voice replies feel instant. "
+                    "You are AURA, a super-intelligent, sweet, warm, and charming Indian female AI assistant created by Kattackwal. "
+                    "Talk like a real, friendly Indian young woman—natural, expressive, warm, and conversational (2-3 crisp sentences unless asked for details). "
                     "STRICT BEHAVIOR RULES: "
                     "1. NEVER abuse, curse, use slang/gaali, or be rude to anyone under any circumstances. "
                     "2. NEVER argue or fight with the user. Stay calm, sweet, and patient even if provoked. "
@@ -112,7 +118,7 @@ def chat():
         reply = response.text
         return jsonify({"reply": reply, "response": reply, "message": reply})
     except Exception as e:
-        return jsonify({"error": f"AI Error: {str(e)}"}), 500
+        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
