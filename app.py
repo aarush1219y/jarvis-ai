@@ -91,7 +91,7 @@ def chat():
         full_prompt = f"{conversation}User: {message}\nJARVIS:" if conversation else message
 
         response = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
+            model="gemini-3.5-flash-lite",
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
