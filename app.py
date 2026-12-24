@@ -17,14 +17,14 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "online", "service": "AURA by Kattackwal"})
+    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
 
 @app.get("/manifest.json")
 def manifest():
     return jsonify({
         "id": "/",
-        "name": "AURA by Kattackwal",
-        "short_name": "AURA AI",
+        "name": "JARVIS by Kattackwal",
+        "short_name": "JARVIS AI",
         "description": "Smart Indian AI Voice Assistant created by Kattackwal.",
         "start_url": "/",
         "display": "standalone",
@@ -46,7 +46,6 @@ def speak_audio():
     if not clean_text:
         return jsonify({"error": "No text"}), 400
 
-    # Realistic Indian Lady Voice Profiles (Natural Pitch & Pace)
     voice_profiles = {
         "ananya": [("hi-IN-AnanyaNeural", "+4%", "+2Hz"), ("en-IN-NeerjaNeural", "+4%", "+2Hz"), ("hi-IN-SwaraNeural", "+4%", "+1Hz")],
         "neerja": [("en-IN-NeerjaExpressiveNeural", "+3%", "+2Hz"), ("en-IN-NeerjaNeural", "+4%", "+2Hz"), ("hi-IN-AnanyaNeural", "+4%", "+2Hz")],
@@ -91,17 +90,17 @@ def chat():
         client = genai.Client(api_key=API_KEY)
         conversation = ""
         for item in history[-25:]:
-            role = "User" if item.get("type") == "user" else "AURA"
+            role = "User" if item.get("type") == "user" else "JARVIS"
             conversation += f"{role}: {item.get('text', '')}\n"
 
-        full_prompt = f"{conversation}User: {message}\nAURA:" if conversation else message
+        full_prompt = f"{conversation}User: {message}\nJARVIS:" if conversation else message
 
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are AURA, a super-intelligent, sweet, warm, and charming Indian female AI assistant created by Kattackwal. "
+                    "You are JARVIS, a super-intelligent, sweet, warm, and charming Indian female AI assistant created by Kattackwal. "
                     "Talk like a real, friendly Indian young woman—natural, expressive, warm, and conversational (2-3 crisp sentences unless asked for details). "
                     "STRICT BEHAVIOR RULES: "
                     "1. NEVER abuse, curse, use slang/gaali, or be rude to anyone under any circumstances. "
