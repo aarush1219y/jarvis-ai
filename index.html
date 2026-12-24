@@ -364,18 +364,25 @@ button.mic-live {
       </div>
     </div>
   </div>
+  <!-- Right Panel: Clean Personal Notes & To-Do List -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+    <div class="hud-box">
+      <div class="hud-title"><span>PERSONAL NOTES</span></div>
+      <textarea id="noteInput" rows="4" placeholder="Write your notes..."></textarea>
+      <button class="full" type="button" id="saveNoteBtn">SAVE NOTE</button>
+      <div id="notes"></div>
+    </div>
 
-Use code with caution.
-DATA VAULTNOTES
+    <div class="hud-box">
+      <div class="hud-title"><span>TO-DO LIST</span></div>
+      <input id="taskInput" placeholder="Enter a task...">
+      <button class="full" type="button" id="addTaskBtn">ADD TASK</button>
+      <div id="tasks"></div>
+    </div>
+  </div>
+</div>
 
-SAVE DATA
-
-MISSION PROTOCOLSTASKS
-
-ADD PROTOCOL
-
-
-
+<script>
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const statusText = document.getElementById("status");
@@ -385,282 +392,313 @@ let greeted = false;
 let currentAudio = null;
 let isSpeaking = false;
 const welcomeMsg = "Hello! Mujhe Kattackwal ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
-// Create Equalizer Bars
+
+// Equalizer Bars
 const eqContainer = document.getElementById("eqBars");
 const bars = new Array();
 for (let i = 0; i < 16; i++) {
-const b = document.createElement("div");
-b.className = "eq-bar";
-eqContainer.appendChild(b);
-bars.push(b);
+  const b = document.createElement("div");
+  b.className = "eq-bar";
+  eqContainer.appendChild(b);
+  bars.push(b);
 }
 setInterval(function() {
-bars.forEach(function(b) {
-b.style.height = isSpeaking ? (Math.floor(Math.random() * 24) + 5) + "px" : "5px";
-});
+  bars.forEach(function(b) {
+    b.style.height = isSpeaking ? (Math.floor(Math.random() * 24) + 5) + "px" : "5px";
+  });
 }, 90);
-// Live Battery Telemetry
+
+// Battery Telemetry
 if (navigator.getBattery) {
-navigator.getBattery().then(function(bat) {
-function updBat() {
-document.getElementById("batteryChip").textContent = "PWR: " + Math.round(bat.level * 100) + "%";
+  navigator.getBattery().then(function(bat) {
+    function updBat() {
+      document.getElementById("batteryChip").textContent = "PWR: " + Math.round(bat.level * 100) + "%";
+    }
+    updBat();
+    bat.addEventListener("levelchange", updBat);
+  });
 }
-updBat();
-bat.addEventListener("levelchange", updBat);
-});
-}
-// Space Starfield Background
+
+// Starfield Background
 const bgCanvas = document.getElementById("bgCanvas");
 const bgCtx = bgCanvas.getContext("2d");
 function resizeBg() {
-bgCanvas.width = window.innerWidth;
-bgCanvas.height = window.innerHeight;
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);
+
 const stars = new Array();
 for (let i = 0; i < 85; i++) {
-stars.push({
-x: Math.random() * window.innerWidth,
-y: Math.random() * window.innerHeight,
-r: Math.random() * 1.6 + 0.4,
-dy: Math.random() * 0.4 + 0.1
-});
+  stars.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.6 + 0.4,
+    dy: Math.random() * 0.4 + 0.1
+  });
 }
 function animBg() {
-bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-bgCtx.fillStyle = "rgba(0, 243, 255, 0.5)";
-stars.forEach(function(s) {
-s.y -= s.dy;
-if (s.y < 0) s.y = bgCanvas.height;
-bgCtx.beginPath();
-bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-bgCtx.fill();
-});
-requestAnimationFrame(animBg);
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  bgCtx.fillStyle = "rgba(0, 243, 255, 0.5)";
+  stars.forEach(function(s) {
+    s.y -= s.dy;
+    if (s.y < 0) s.y = bgCanvas.height;
+    bgCtx.beginPath();
+    bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    bgCtx.fill();
+  });
+  requestAnimationFrame(animBg);
 }
 animBg();
-// 3D Hologram Core Reactor
+
+// 3D Hologram Core
 const canvas = document.getElementById("holoCanvas");
 const ctx = canvas.getContext("2d");
 let angle = 0;
 const particles = new Array();
 for (let i = 0; i < 75; i++) {
-particles.push({
-theta: Math.random() * Math.PI * 2,
-phi: Math.acos((Math.random() * 2) - 1),
-speed: 0.009 + Math.random() * 0.015
-});
+  particles.push({
+    theta: Math.random() * Math.PI * 2,
+    phi: Math.acos((Math.random() * 2) - 1),
+    speed: 0.009 + Math.random() * 0.015
+  });
 }
+
 function drawOrb() {
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-const cx = canvas.width / 2;
-const cy = canvas.height / 2;
-const pulse = isSpeaking ? (Math.sin(Date.now() * 0.025) * 12 + 64) : 55;
-ctx.save();
-ctx.translate(cx, cy);
-ctx.rotate(angle);
-ctx.strokeStyle = "rgba(0, 243, 255, 0.65)";
-ctx.lineWidth = 2.5;
-ctx.setLineDash(new Array(18, 9, 4, 9));
-ctx.beginPath();
-ctx.arc(0, 0, pulse + 22, 0, Math.PI * 2);
-ctx.stroke();
-ctx.rotate(-angle * 2.4);
-ctx.strokeStyle = isSpeaking ? "rgba(255, 170, 0, 0.85)" : "rgba(0, 119, 255, 0.7)";
-ctx.lineWidth = 2.5;
-ctx.setLineDash(new Array(26, 12));
-ctx.beginPath();
-ctx.arc(0, 0, pulse + 10, 0, Math.PI * 2);
-ctx.stroke();
-ctx.restore();
-particles.forEach(function(p) {
-p.theta += isSpeaking ? p.speed * 2.8 : p.speed;
-const x = pulse * Math.sin(p.phi) * Math.cos(p.theta);
-const y = pulse * Math.sin(p.phi) * Math.sin(p.theta);
-const z = pulse * Math.cos(p.phi);
-const scale = (z + pulse * 1.5) / (pulse * 2.5);
-ctx.fillStyle = isSpeaking ? ("rgba(0, 255, 210, " + scale + ")") : ("rgba(0, 243, 255, " + (scale * 0.9) + ")");
-ctx.beginPath();
-ctx.arc(cx + x, cy + y * 0.85, scale * 2.8, 0, Math.PI * 2);
-ctx.fill();
-});
-const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, pulse * 0.68);
-grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-grad.addColorStop(0.45, "rgba(0, 243, 255, 0.5)");
-grad.addColorStop(1, "rgba(0, 119, 255, 0)");
-ctx.fillStyle = grad;
-ctx.beginPath();
-ctx.arc(cx, cy, pulse * 0.68, 0, Math.PI * 2);
-ctx.fill();
-angle += isSpeaking ? 0.035 : 0.009;
-requestAnimationFrame(drawOrb);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const pulse = isSpeaking ? (Math.sin(Date.now() * 0.025) * 12 + 64) : 55;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.strokeStyle = "rgba(0, 243, 255, 0.65)";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash(new Array(18, 9, 4, 9));
+  ctx.beginPath();
+  ctx.arc(0, 0, pulse + 22, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.rotate(-angle * 2.4);
+  ctx.strokeStyle = isSpeaking ? "rgba(255, 170, 0, 0.85)" : "rgba(0, 119, 255, 0.7)";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash(new Array(26, 12));
+  ctx.beginPath();
+  ctx.arc(0, 0, pulse + 10, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  particles.forEach(function(p) {
+    p.theta += isSpeaking ? p.speed * 2.8 : p.speed;
+    const x = pulse * Math.sin(p.phi) * Math.cos(p.theta);
+    const y = pulse * Math.sin(p.phi) * Math.sin(p.theta);
+    const z = pulse * Math.cos(p.phi);
+    const scale = (z + pulse * 1.5) / (pulse * 2.5);
+    ctx.fillStyle = isSpeaking ? ("rgba(0, 255, 210, " + scale + ")") : ("rgba(0, 243, 255, " + (scale * 0.9) + ")");
+    ctx.beginPath();
+    ctx.arc(cx + x, cy + y * 0.85, scale * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, pulse * 0.68);
+  grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+  grad.addColorStop(0.45, "rgba(0, 243, 255, 0.5)");
+  grad.addColorStop(1, "rgba(0, 119, 255, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, pulse * 0.68, 0, Math.PI * 2);
+  ctx.fill();
+
+  angle += isSpeaking ? 0.035 : 0.009;
+  requestAnimationFrame(drawOrb);
 }
 drawOrb();
+
 function updateClock() {
-const now = new Date();
-document.getElementById("clock").textContent = now.toLocaleTimeString("en-IN");
-document.getElementById("dateShort").textContent = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleTimeString("en-IN");
+  document.getElementById("dateShort").textContent = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 }
 updateClock();
 setInterval(updateClock, 1000);
+
 function addMessage(text, type) {
-const div = document.createElement("div");
-div.className = "msg " + type;
-div.textContent = text;
-chat.appendChild(div);
-chat.scrollTop = chat.scrollHeight;
-return div;
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
 }
+
 function getHistoryArray() {
-const items = Array.from(chat.querySelectorAll(".msg"));
-return items.map(function(m) {
-return {
-text: m.textContent,
-type: m.classList.contains("user") ? "user" : "bot"
-};
-});
+  const items = Array.from(chat.querySelectorAll(".msg"));
+  return items.map(function(m) {
+    return {
+      text: m.textContent,
+      type: m.classList.contains("user") ? "user" : "bot"
+    };
+  });
 }
+
 function saveHistory() {
-localStorage.setItem("jarvis_history", JSON.stringify(getHistoryArray()));
+  localStorage.setItem("jarvis_history", JSON.stringify(getHistoryArray()));
 }
+
 function loadHistory() {
-try {
-const raw = localStorage.getItem("jarvis_history");
-const saved = raw ? JSON.parse(raw) : new Array();
-if (saved && saved.length > 0) {
-chat.innerHTML = "";
-saved.forEach(function(m) { addMessage(m.text, m.type); });
+  try {
+    const raw = localStorage.getItem("jarvis_history");
+    const saved = raw ? JSON.parse(raw) : new Array();
+    if (saved && saved.length > 0) {
+      chat.innerHTML = "";
+      saved.forEach(function(m) { addMessage(m.text, m.type); });
+    }
+  } catch (e) {}
 }
-} catch (e) {}
-}
+
 function stopAudio() {
-if (currentAudio) {
-currentAudio.pause();
-currentAudio = null;
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  isSpeaking = false;
+  orbState.textContent = "STANDBY MODE";
 }
-if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-isSpeaking = false;
-orbState.textContent = "STANDBY MODE";
-}
+
 function browserFallbackSpeak(text) {
-if (!("speechSynthesis" in window)) {
-isSpeaking = false;
-orbState.textContent = "STANDBY MODE";
-return;
+  if (!("speechSynthesis" in window)) {
+    isSpeaking = false;
+    orbState.textContent = "STANDBY MODE";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "hi-IN";
+  u.pitch = 1.1;
+  u.rate = 1.03;
+  u.onend = function() {
+    isSpeaking = false;
+    orbState.textContent = "STANDBY MODE";
+  };
+  window.speechSynthesis.speak(u);
 }
-window.speechSynthesis.cancel();
-const u = new SpeechSynthesisUtterance(text);
-u.lang = "hi-IN";
-u.pitch = 1.1;
-u.rate = 1.03;
-u.onend = function() {
-isSpeaking = false;
-orbState.textContent = "STANDBY MODE";
-};
-window.speechSynthesis.speak(u);
-}
+
 async function speak(text) {
-if (!speechEnabled) return;
-stopAudio();
-const cleanText = text.replace(/[*#_~`]/g, "").trim();
-if (!cleanText || cleanText === "JARVIS is thinking...") return;
-try {
-isSpeaking = true;
-orbState.textContent = "VOCALIZING...";
-const selectedVoice = document.getElementById("voiceSelect").value;
-const res = await fetch("/speak", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ text: cleanText, voice: selectedVoice })
-});
-if (res.ok) {
-const blob = await res.blob();
-currentAudio = new Audio(URL.createObjectURL(blob));
-currentAudio.onended = function() {
-isSpeaking = false;
-orbState.textContent = "STANDBY MODE";
-};
-await currentAudio.play();
-} else {
-browserFallbackSpeak(cleanText);
+  if (!speechEnabled) return;
+  stopAudio();
+  const cleanText = text.replace(/[*#_~`]/g, "").trim();
+  if (!cleanText || cleanText === "JARVIS is thinking...") return;
+
+  try {
+    isSpeaking = true;
+    orbState.textContent = "VOCALIZING...";
+    const selectedVoice = document.getElementById("voiceSelect").value;
+    const res = await fetch("/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: cleanText, voice: selectedVoice })
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      currentAudio = new Audio(URL.createObjectURL(blob));
+      currentAudio.onended = function() {
+        isSpeaking = false;
+        orbState.textContent = "STANDBY MODE";
+      };
+      await currentAudio.play();
+    } else {
+      browserFallbackSpeak(cleanText);
+    }
+  } catch (e) {
+    browserFallbackSpeak(cleanText);
+  }
 }
-} catch (e) {
-browserFallbackSpeak(cleanText);
-}
-}
+
 document.body.addEventListener("click", function() {
-if (!greeted) {
-greeted = true;
-speak(welcomeMsg);
-}
+  if (!greeted) {
+    greeted = true;
+    speak(welcomeMsg);
+  }
 }, { once: true });
+
 async function sendMessage() {
-const message = input.value.trim();
-if (!message) return;
-greeted = true;
-stopAudio();
-input.value = "";
-const pastHistory = getHistoryArray();
-addMessage(message, "user");
-const waiting = addMessage("JARVIS is thinking...", "bot");
-statusText.textContent = "PROCESSING...";
-orbState.textContent = "NEURAL PROCESSING...";
-isSpeaking = true;
-document.getElementById("connection").textContent = "THINKING";
-saveHistory();
-try {
-const response = await fetch("/chat", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ message: message, history: pastHistory })
-});
-const rawText = await response.text();
-let data = {};
-try {
-data = JSON.parse(rawText);
-} catch (parseErr) {
-throw new Error("Server abhi start ho raha hai, 30 second baad try karein.");
+  const message = input.value.trim();
+  if (!message) return;
+  greeted = true;
+  stopAudio();
+  input.value = "";
+
+  const pastHistory = getHistoryArray();
+  addMessage(message, "user");
+  const waiting = addMessage("JARVIS is thinking...", "bot");
+  statusText.textContent = "PROCESSING...";
+  orbState.textContent = "NEURAL PROCESSING...";
+  isSpeaking = true;
+  document.getElementById("connection").textContent = "THINKING";
+  saveHistory();
+
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: message, history: pastHistory })
+    });
+    const rawText = await response.text();
+    let data = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch (parseErr) {
+      throw new Error("Server abhi start ho raha hai, 30 second baad try karein.");
+    }
+    if (!response.ok) throw new Error(data.error || "Server error");
+
+    const reply = data.reply || "No response received.";
+    waiting.textContent = reply;
+    document.getElementById("connection").textContent = "SYNCED";
+    saveHistory();
+    speak(reply);
+  } catch (error) {
+    isSpeaking = false;
+    orbState.textContent = "STANDBY MODE";
+    waiting.textContent = "Error: " + error.message;
+    document.getElementById("connection").textContent = "ERROR";
+    saveHistory();
+  }
+
+  statusText.textContent = "SYSTEM READY";
+  chat.scrollTop = chat.scrollHeight;
 }
-if (!response.ok) throw new Error(data.error || "Server error");
-const reply = data.reply || "No response received.";
-waiting.textContent = reply;
-document.getElementById("connection").textContent = "SYNCED";
-saveHistory();
-speak(reply);
-} catch (error) {
-isSpeaking = false;
-orbState.textContent = "STANDBY MODE";
-waiting.textContent = "Error: " + error.message;
-document.getElementById("connection").textContent = "ERROR";
-saveHistory();
-}
-statusText.textContent = "SYSTEM READY";
-chat.scrollTop = chat.scrollHeight;
-}
+
 document.getElementById("sendBtn").onclick = sendMessage;
 input.onkeypress = function(e) { if (e.key === "Enter") sendMessage(); };
+
 document.getElementById("voiceToggle").onclick = function() {
-speechEnabled = !speechEnabled;
-document.getElementById("voiceToggle").textContent = speechEnabled ? "VOICE: ON" : "VOICE: OFF";
-if (!speechEnabled) stopAudio();
+  speechEnabled = !speechEnabled;
+  document.getElementById("voiceToggle").textContent = speechEnabled ? "VOICE: ON" : "VOICE: OFF";
+  if (!speechEnabled) stopAudio();
 };
+
 document.getElementById("stopVoiceBtn").onclick = stopAudio;
+
 document.getElementById("clearBtn").onclick = function() {
-if (!confirm("Clear all chat history?")) return;
-stopAudio();
-chat.innerHTML = "";
-localStorage.removeItem("jarvis_history");
-addMessage(welcomeMsg, "bot");
-speak(welcomeMsg);
-saveHistory();
+  if (!confirm("Clear all chat history?")) return;
+  stopAudio();
+  chat.innerHTML = "";
+  localStorage.removeItem("jarvis_history");
+  addMessage(welcomeMsg, "bot");
+  speak(welcomeMsg);
+  saveHistory();
 };
+
 document.getElementById("micBtn").onclick = function() {
-greeted = true;
-stopAudio();
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SpeechRecognition) {
-alert("Voice input is not supported. Please use Chrome.");
+  greeted = true;
+  stopAudio();
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported. Please use Chrome.");
 return;
 }
 const recognition = new SpeechRecognition();
@@ -763,6 +801,8 @@ renderTasks();
 loadHistory();
 renderNotes();
 renderTasks();
+
+
 </script>
 </body>
 </html>
