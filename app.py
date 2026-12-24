@@ -17,7 +17,7 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
+    return jsonify({"status": "online", "service": "JARVIS Mark-90 by Kattackwal"})
 
 @app.get("/manifest.json")
 def manifest():
@@ -25,16 +25,36 @@ def manifest():
         "id": "/",
         "name": "JARVIS by Kattackwal",
         "short_name": "JARVIS AI",
-        "description": "Smart Indian AI Voice Assistant created by Kattackwal.",
+        "description": "Next-Gen Indian AI Voice Assistant created by Kattackwal.",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#020611",
+        "background_color": "#010308",
         "theme_color": "#00f3ff"
     })
 
 @app.get("/sw.js")
 def service_worker():
     return 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));', 200, {"Content-Type": "application/javascript"}
+
+def to_natural_indian_script(text):
+    if not API_KEY:
+        return text
+    try:
+        client = genai.Client(api_key=API_KEY)
+        res = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=(
+                "Convert the following Hinglish/English sentence into natural spoken Hindi Devanagari script "
+                "so an Indian Hindi voice reads it with a 100% pure, warm, natural Delhi/Indian girl accent. "
+                "Keep common English words written phonetically in Hindi (like 'ऑनलाइन', 'सिस्टम', 'बॉक्स', 'मदद') "
+                "and add natural commas for human breathing pauses. Output ONLY the converted text, nothing else:\n\n"
+                + text
+            )
+        )
+        converted = (res.text or "").strip()
+        return converted if converted else text
+    except Exception:
+        return text
 
 @app.post("/speak")
 def speak_audio():
@@ -46,10 +66,13 @@ def speak_audio():
     if not clean_text:
         return jsonify({"error": "No text"}), 400
 
+    # Convert Hinglish to Devanagari so voice has 100% authentic Indian accent
+    spoken_text = to_natural_indian_script(clean_text)
+
     voice_profiles = {
-        "ananya": [("hi-IN-AnanyaNeural", "+4%", "+2Hz"), ("en-IN-NeerjaNeural", "+4%", "+2Hz"), ("hi-IN-SwaraNeural", "+4%", "+1Hz")],
-        "neerja": [("en-IN-NeerjaExpressiveNeural", "+3%", "+2Hz"), ("en-IN-NeerjaNeural", "+4%", "+2Hz"), ("hi-IN-AnanyaNeural", "+4%", "+2Hz")],
-        "kavya":  [("en-IN-AnanyaNeural", "+3%", "+3Hz"), ("hi-IN-AnanyaNeural", "+4%", "+3Hz"), ("hi-IN-SwaraNeural", "+4%", "+2Hz")]
+        "ananya": [("hi-IN-AnanyaNeural", "+3%", "+2Hz"), ("hi-IN-SwaraNeural", "+3%", "+2Hz"), ("en-IN-NeerjaExpressiveNeural", "+2%", "+2Hz")],
+        "swara":  [("hi-IN-SwaraNeural", "+4%", "+3Hz"), ("hi-IN-AnanyaNeural", "+3%", "+2Hz")],
+        "neerja": [("en-IN-NeerjaExpressiveNeural", "+2%", "+2Hz"), ("hi-IN-AnanyaNeural", "+3%", "+2Hz")]
     }
     candidates = voice_profiles.get(voice_choice, voice_profiles["ananya"])
 
@@ -57,7 +80,7 @@ def speak_audio():
         last_err = None
         for v_name, v_rate, v_pitch in candidates:
             try:
-                communicate = edge_tts.Communicate(clean_text, v_name, rate=v_rate, pitch=v_pitch)
+                communicate = edge_tts.Communicate(spoken_text, v_name, rate=v_rate, pitch=v_pitch)
                 audio_bytes = io.BytesIO()
                 async for chunk in communicate.stream():
                     if chunk["type"] == "audio":
@@ -101,7 +124,8 @@ def chat():
             config=types.GenerateContentConfig(
                 system_instruction=(
                     "You are JARVIS, a super-intelligent, sweet, warm, and charming Indian female AI assistant created by Kattackwal. "
-                    "Talk like a real, friendly Indian young woman—natural, expressive, warm, and conversational (2-3 crisp sentences unless asked for details). "
+                    "Talk like a real, friendly Indian girl from Delhi—natural, expressive, warm, and conversational (2-3 crisp sentences unless asked for details). "
+                    "Use natural Indian expressions like 'arre', 'bilkul', 'dekho', 'samajh gayi' so you sound completely human. "
                     "STRICT BEHAVIOR RULES: "
                     "1. NEVER abuse, curse, use slang/gaali, or be rude to anyone under any circumstances. "
                     "2. NEVER argue or fight with the user. Stay calm, sweet, and patient even if provoked. "
