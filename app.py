@@ -3,23 +3,16 @@ import io
 import zlib
 import struct
 import base64
+import requests
 from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
-from sarvamai import SarvamAI
 
 app = Flask(__name__)
 
 API_KEY = os.environ.get("AI_API_KEY")
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY")
 
-VOICE_MAP = {
-    "ananya": "simran",
-    "swara": "ishita",
-    "neerja": "kavya"
-}
-
-# Har option ke liye alag TTS accent (language_code) aur bolne ki speed (pace)
 TTS_CONFIG = {
     "hinglish": {"lang": "en-IN", "pace": 1.00},
     "hindi": {"lang": "hi-IN", "pace": 0.96},
@@ -116,31 +109,45 @@ def sitemap():
 def speak_audio():
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
-    selected = (data.get("voice") or "ananya").strip().lower()
     style = (data.get("style") or "hinglish").strip().lower()
-
-    speaker = VOICE_MAP.get(selected, "simran")
     tts_cfg = TTS_CONFIG.get(style, TTS_CONFIG["hinglish"])
 
     if not text:
         return jsonify({"error": "No text"}), 400
     if not SARVAM_API_KEY:
+        print("SARVAM ERROR: SARVAM_API_KEY missing!")
         return jsonify({"error": "Render mein SARVAM_API_KEY set nahi hai!"}), 500
 
     try:
-        client = SarvamAI(api_subscription_key=SARVAM_API_KEY)
-        response = client.text_to_speech.convert(
-            text=text[:2500],
-            target_language_code=tts_cfg["lang"],
-            model="bulbul:v3",
-            speaker=speaker,
-            pace=tts_cfg["pace"]
+        res = requests.post(
+            "https://sarvam.ai",
+            headers={
+                "api-subscription-key": SARVAM_API_KEY,
+                "Content-Type": "application/json"
+            },
+            json={
+                "inputs": [text[:500]],
+                "target_language_code": tts_cfg["lang"],
+                "speaker": "anushka",
+                "model": "bulbul:v2",
+                "pace": tts_cfg["pace"],
+                "pitch": 0,
+                "loudness": 1.5,
+                "speech_sample_rate": 22050,
+                "enable_preprocessing": True
+            },
+            timeout=15
         )
-        audio_bytes = io.BytesIO(base64.b64decode("".join(response.audios)))
+        res_data = res.json()
+        if res.status_code != 200 or "audios" not in res_data:
+            print("SARVAM API FAILED:", res.status_code, res_data)
+            return jsonify({"error": str(res_data)}), 500
+
+        audio_bytes = io.BytesIO(base64.b64decode(res_data["audios"][0]))
         audio_bytes.seek(0)
         return send_file(audio_bytes, mimetype="audio/wav")
     except Exception as e:
-        print("SARVAM TTS ERROR:", str(e))
+        print("SARVAM EXCEPTION:", str(e))
         return jsonify({"error": str(e)}), 500
 
 @app.post("/chat")
