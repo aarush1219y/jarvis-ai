@@ -19,25 +19,34 @@ VOICE_MAP = {
     "neerja": "kavya"
 }
 
+# Har option ke liye alag TTS accent (language_code) aur bolne ki speed (pace)
+TTS_CONFIG = {
+    "hinglish": {"lang": "en-IN", "pace": 1.00},
+    "hindi": {"lang": "hi-IN", "pace": 0.96},
+    "english": {"lang": "en-IN", "pace": 1.02},
+    "haryanvi": {"lang": "hi-IN", "pace": 0.90}
+}
+
 STYLE_PROMPTS = {
     "hinglish": (
-        "Speak in polite, warm, and respectful Indian Hinglish (a natural mix of Hindi and English). "
-        "Always give high respect to the user using 'Aap', 'Ji', and 'Boss'. "
-        "Use natural feminine Hindi grammar like 'main bata rahi hoon', 'kar deti hoon', 'zaroor ji'."
+        "Reply ONLY in natural, polite, and respectful Indian Hinglish (a smooth mix of Hindi and English written in Roman script, e.g., 'Bilkul ji, main abhi check karke aapko bata deti hoon'). "
+        "NEVER write Devanagari script in Hinglish mode. "
+        "Always address the user respectfully as 'Aap', 'Ji', or 'Boss', using feminine Hindi grammar."
     ),
     "hindi": (
-        "Speak in pure, natural, and respectful Hindi written in Devanagari or easy Hindi script so Indian TTS pronounces every word clearly. "
-        "Always address the user with high respect using 'Aap' and 'Ji'. "
-        "Use feminine grammar like 'main aapki madad kar rahi hoon', 'bilkul ji'."
+        "Reply ONLY in pure, respectful, and natural Shuddh Hindi written in Devanagari script "
+        "(for example: 'नमस्ते जी, मैं आपकी पूरी सहायता करूँगी। कृपया बताइए, मैं आपके लिए क्या कर सकती हूँ?'). "
+        "Avoid English words as much as possible and use polite feminine Hindi grammar with 'आप' and 'जी'."
     ),
     "english": (
-        "Speak in natural, polite, and articulate Indian English. "
-        "Be warm, respectful, and helpful, addressing the user respectfully as 'Boss' or 'Sir/Ma'am' naturally without sounding robotic."
+        "Reply ONLY in natural, polite, and articulate Indian English. "
+        "Do not use Hindi words. Be warm, respectful, and helpful, addressing the user politely as 'Boss' or 'Sir/Ma'am'."
     ),
     "haryanvi": (
-        "Speak in authentic, sweet, and respectful Haryanvi dialect written in Roman/Hinglish script. "
-        "Give warm desi respect like 'Ram Ram Ji', 'Aapne', 'Thare khatir', 'Batao Ji'. "
-        "Use genuine Haryanvi feminine grammar like 'main bata rahi su', 'abhi kar dyungi', 'ghani badiya baat se', 'tension na lo ji'."
+        "Reply ONLY in authentic, respectful, and desi Haryanvi dialect written in Devanagari Hindi script "
+        "(for example: 'राम राम जी! के हाल सै? मैं बता रही सूँ, इब थारा काम कर द्यूँगी। टेंशन ना लो जी।'). "
+        "Writing in Devanagari is mandatory so the voice pronounces the desi Haryanvi stress and accent properly. "
+        "Use genuine Haryanvi feminine grammar: 'सूँ', 'सै', 'के', 'इब', 'थारे/थारी', 'म्हारे/म्हारी', 'घणा/घणी', 'कती'."
     )
 }
 
@@ -109,8 +118,9 @@ def speak_audio():
     text = (data.get("text") or "").strip()
     selected = (data.get("voice") or "ananya").strip().lower()
     style = (data.get("style") or "hinglish").strip().lower()
+
     speaker = VOICE_MAP.get(selected, "simran")
-    lang_code = "en-IN" if style == "english" else "hi-IN"
+    tts_cfg = TTS_CONFIG.get(style, TTS_CONFIG["hinglish"])
 
     if not text:
         return jsonify({"error": "No text"}), 400
@@ -121,10 +131,10 @@ def speak_audio():
         client = SarvamAI(api_subscription_key=SARVAM_API_KEY)
         response = client.text_to_speech.convert(
             text=text[:2500],
-            target_language_code=lang_code,
+            target_language_code=tts_cfg["lang"],
             model="bulbul:v3",
             speaker=speaker,
-            pace=0.98
+            pace=tts_cfg["pace"]
         )
         audio_bytes = io.BytesIO(base64.b64decode("".join(response.audios)))
         audio_bytes.seek(0)
