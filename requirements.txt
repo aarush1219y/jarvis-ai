@@ -1,4 +1,5 @@
 flask
 google-genai
 gunicorn
-edge-tts
+requests
+
