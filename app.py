@@ -3,10 +3,10 @@ import io
 import zlib
 import struct
 import base64
-import requests
 from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
+from sarvamai import SarvamAI
 
 app = Flask(__name__)
 
@@ -85,29 +85,20 @@ def speak_audio():
         return jsonify({"error": "Render mein SARVAM_API_KEY set nahi hai!"}), 500
 
     try:
-        url = "https://sarvam.ai"
-        headers = {
-            "api-subscription-key": SARVAM_API_KEY,
-            "Content-Type": "application/json"
-        }
-        payload = {
-            "text": text[:2500],
-            "target_language_code": "hi-IN",
-            "model": "bulbul:v4-flash",
-            "speaker": "shalini_hi_conversational",
-            "pace": 1.05,
-            "output_audio_codec": "mp3"
-        }
-        res = requests.post(url, json=payload, headers=headers, timeout=15)
-        res_data = res.json()
-
-        if res.status_code != 200 or "audios" not in res_data:
-            return jsonify({"error": f"Sarvam Error: {res_data}"}), 500
-
-        audio_bytes = io.BytesIO(base64.b64decode(res_data["audios"][0]))
+        client = SarvamAI(api_subscription_key=SARVAM_API_KEY)
+        response = client.text_to_speech.convert(
+            text=text[:2500],
+            language_code="hi-IN",
+            model="bulbul:v4-flash",
+            speaker="simran_en_customer",
+            pace=1.05,
+            output_audio_codec="mp3"
+        )
+        audio_bytes = io.BytesIO(base64.b64decode("".join(response.audios)))
         audio_bytes.seek(0)
         return send_file(audio_bytes, mimetype="audio/mpeg")
     except Exception as e:
+        print("SARVAM SDK ERROR:", str(e))
         return jsonify({"error": str(e)}), 500
 
 @app.post("/chat")
