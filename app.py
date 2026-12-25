@@ -85,7 +85,7 @@ def speak_audio():
         return jsonify({"error": "Render mein SARVAM_API_KEY set nahi hai!"}), 500
 
     try:
-        url = "https://api.sarvam.ai/text-to-speech"
+        url = "https://sarvam.ai"
         headers = {
             "api-subscription-key": SARVAM_API_KEY,
             "Content-Type": "application/json"
