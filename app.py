@@ -13,6 +13,12 @@ app = Flask(__name__)
 API_KEY = os.environ.get("AI_API_KEY")
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY")
 
+VOICE_MAP = {
+    "ananya": "simran_en_customer",
+    "swara": "priya_hi_conversational",
+    "neerja": "kavya_en_conversational"
+}
+
 def make_png(size=512):
     raw = bytearray()
     c = size // 2
@@ -79,9 +85,13 @@ def sitemap():
 def speak_audio():
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
+    selected = (data.get("voice") or "ananya").strip().lower()
+    speaker = VOICE_MAP.get(selected, "simran_en_customer")
+
     if not text:
         return jsonify({"error": "No text"}), 400
     if not SARVAM_API_KEY:
+        print("ERROR: SARVAM_API_KEY missing in Render Environment!")
         return jsonify({"error": "Render mein SARVAM_API_KEY set nahi hai!"}), 500
 
     try:
@@ -90,7 +100,7 @@ def speak_audio():
             text=text[:2500],
             language_code="hi-IN",
             model="bulbul:v4-flash",
-            speaker="simran_en_customer",
+            speaker=speaker,
             pace=1.05,
             output_audio_codec="mp3"
         )
@@ -98,7 +108,7 @@ def speak_audio():
         audio_bytes.seek(0)
         return send_file(audio_bytes, mimetype="audio/mpeg")
     except Exception as e:
-        print("SARVAM SDK ERROR:", str(e))
+        print("SARVAM TTS ERROR:", str(e))
         return jsonify({"error": str(e)}), 500
 
 @app.post("/chat")
