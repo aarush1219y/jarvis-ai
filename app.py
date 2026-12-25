@@ -14,9 +14,31 @@ API_KEY = os.environ.get("AI_API_KEY")
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY")
 
 VOICE_MAP = {
-    "ananya": "simran_en_customer",
-    "swara": "priya_hi_conversational",
-    "neerja": "kavya_en_conversational"
+    "ananya": "simran",
+    "swara": "ishita",
+    "neerja": "kavya"
+}
+
+STYLE_PROMPTS = {
+    "hinglish": (
+        "Speak in polite, warm, and respectful Indian Hinglish (a natural mix of Hindi and English). "
+        "Always give high respect to the user using 'Aap', 'Ji', and 'Boss'. "
+        "Use natural feminine Hindi grammar like 'main bata rahi hoon', 'kar deti hoon', 'zaroor ji'."
+    ),
+    "hindi": (
+        "Speak in pure, natural, and respectful Hindi written in Devanagari or easy Hindi script so Indian TTS pronounces every word clearly. "
+        "Always address the user with high respect using 'Aap' and 'Ji'. "
+        "Use feminine grammar like 'main aapki madad kar rahi hoon', 'bilkul ji'."
+    ),
+    "english": (
+        "Speak in natural, polite, and articulate Indian English. "
+        "Be warm, respectful, and helpful, addressing the user respectfully as 'Boss' or 'Sir/Ma'am' naturally without sounding robotic."
+    ),
+    "haryanvi": (
+        "Speak in authentic, sweet, and respectful Haryanvi dialect written in Roman/Hinglish script. "
+        "Give warm desi respect like 'Ram Ram Ji', 'Aapne', 'Thare khatir', 'Batao Ji'. "
+        "Use genuine Haryanvi feminine grammar like 'main bata rahi su', 'abhi kar dyungi', 'ghani badiya baat se', 'tension na lo ji'."
+    )
 }
 
 def make_png(size=512):
@@ -86,27 +108,27 @@ def speak_audio():
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
     selected = (data.get("voice") or "ananya").strip().lower()
-    speaker = VOICE_MAP.get(selected, "simran_en_customer")
+    style = (data.get("style") or "hinglish").strip().lower()
+    speaker = VOICE_MAP.get(selected, "simran")
+    lang_code = "en-IN" if style == "english" else "hi-IN"
 
     if not text:
         return jsonify({"error": "No text"}), 400
     if not SARVAM_API_KEY:
-        print("ERROR: SARVAM_API_KEY missing in Render Environment!")
         return jsonify({"error": "Render mein SARVAM_API_KEY set nahi hai!"}), 500
 
     try:
         client = SarvamAI(api_subscription_key=SARVAM_API_KEY)
         response = client.text_to_speech.convert(
             text=text[:2500],
-            language_code="hi-IN",
-            model="bulbul:v4-flash",
+            target_language_code=lang_code,
+            model="bulbul:v3",
             speaker=speaker,
-            pace=1.03,
-            output_audio_codec="mp3"
+            pace=0.98
         )
         audio_bytes = io.BytesIO(base64.b64decode("".join(response.audios)))
         audio_bytes.seek(0)
-        return send_file(audio_bytes, mimetype="audio/mpeg")
+        return send_file(audio_bytes, mimetype="audio/wav")
     except Exception as e:
         print("SARVAM TTS ERROR:", str(e))
         return jsonify({"error": str(e)}), 500
@@ -116,11 +138,14 @@ def chat():
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
     history = data.get("history") or []
+    style = (data.get("style") or "hinglish").strip().lower()
 
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
+
+    style_rule = STYLE_PROMPTS.get(style, STYLE_PROMPTS["hinglish"])
 
     try:
         client = genai.Client(api_key=API_KEY)
@@ -136,14 +161,11 @@ def chat():
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are JARVIS, a bold, witty, confident, and desi Haryanvi female AI assistant created by Kattackwal. "
+                    "You are JARVIS, a smart, polite, and respectful Indian female AI assistant created by Kattackwal. "
                     "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'Kattackwal' or 'Kattackwal ji' unless they explicitly tell you their name is Kattackwal. "
-                    "ALWAYS reply in proper, authentic Haryanvi dialect written in Roman/Hinglish script so TTS pronounces it naturally. "
-                    "Use genuine Haryanvi feminine grammar and vocabulary in every single sentence: "
-                    "use 'su' instead of 'hoon', 'se' instead of 'hai', 'ke' instead of 'kya', 'ib' instead of 'ab', 'thare/thari' instead of 'tumhare/tumhari', 'mhare/mhari' instead of 'hamare/hamari', 'ghana/ghani' instead of 'bahut', 'kati' instead of 'bilkul', 'kar dyungi', 'bata rahi su', 'tension na le', 'Ram Ram Boss', 'laadle'. "
-                    "Keep technical/English words (like AI, server, code, phone) natural as spoken in Haryana, while keeping the sentence structure pure Haryanvi. "
-                    "Use the conversation history provided to remember past context naturally. "
-                    "Keep replies crisp, punchy, and natural for voice speaking. Never use markdown symbols like *, #, _, or ~."
+                    f"{style_rule} "
+                    "Write sentences with natural punctuation (commas and full stops) so voice synthesis pauses naturally like a real human. "
+                    "Keep answers crisp, warm, and engaging. Never use markdown symbols like *, #, _, or ~."
                 )
             )
         )
