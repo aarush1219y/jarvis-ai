@@ -81,8 +81,12 @@ def speak_audio():
     if not text:
         return jsonify({"error": "No text"}), 400
 
-    # Ensure perfect Hindi pronunciation of creator's name
-    tts_text = text.replace("Kattackwal", "कटकवाल").replace("kattackwal", "कटकवाल").replace("कटकड़वाल", "कटकवाल")
+    tts_text = (
+        text.replace("Kattackwal", "कटकवाल")
+        .replace("kattackwal", "कटकवाल")
+        .replace("कटकड़वाल", "कटकवाल")
+        .replace("कटकड़वाल", "कटकवाल")
+    )
 
     if style == "english":
         neural_voice = "en-IN-NeerjaNeural"
@@ -90,11 +94,11 @@ def speak_audio():
         pitch = "+2Hz"
     elif style == "haryanvi":
         neural_voice = "hi-IN-SwaraNeural"
-        rate = "+15%"
-        pitch = "+4Hz"
+        rate = "+14%"
+        pitch = "+3Hz"
     else:
         neural_voice = "hi-IN-SwaraNeural"
-        rate = "+16%"
+        rate = "+15%"
         pitch = "+2Hz"
 
     async def generate_voice():
@@ -131,26 +135,24 @@ def chat():
 
     style_rules = {
         "hinglish": (
-            "Speak like a real, warm, confident Indian woman from Delhi/NCR. "
-            "Write EVERY word in clean Hindi Devanagari script (including common English words like 'बॉस', 'चेक', 'सिस्टम', 'टाइम') "
+            "Speak like a very polite, graceful, and educated Indian woman. "
+            "Write EVERY word in clean Hindi Devanagari script (including common English words like 'बॉस', 'जी', 'चेक', 'सिस्टम') "
             "so the voice sounds 100% real Indian. "
-            "Example: 'हाँ बॉस, मैं अभी चेक करके बताती हूँ, आप बिल्कुल टेंशन मत लो।'"
+            "Example: 'जी ज़रूर, मैं अभी चेक करके आपको बताती हूँ।'"
         ),
         "hindi": (
-            "Speak in sweet, natural, polite spoken Hindi written in Devanagari script. "
-            "Example: 'नमस्ते जी, बताइए मैं आपकी क्या मदद कर सकती हूँ?'"
+            "Speak in very sweet, respectful, and cultured spoken Hindi written in Devanagari script. "
+            "Example: 'नमस्ते जी, बताइए मैं आपकी क्या सहायता कर सकती हूँ?'"
         ),
         "english": (
-            "Speak in warm, expressive Indian English like a real Indian woman. "
-            "Example: 'Sure Boss, I am right on it. Let me check that for you.'"
+            "Speak in polite, warm, and respectful Indian English like a well-mannered Indian woman. "
+            "Example: 'Certainly, I will help you with that right away.'"
         ),
         "haryanvi": (
-            "Talk like a genuine, lively, respectful Haryanvi chhori (girl from Haryana) in natural spoken Haryanvi written in easy Devanagari script. "
-            "IMPORTANT: Do NOT use weird heavy spellings like 'म्हानू', 'थनू', 'जिन्ने' because TTS mispronounces them. "
-            "Instead, use clean, natural spoken Haryanvi words that sound completely authentic when read aloud: "
-            "'राम-राम जी', 'के हाल सै', 'मन्नै', 'तन्नै', 'थारा', 'म्हारा', 'इब', 'कोनी', 'घणा', 'कती जहर', 'बताओ जी के काम सै', 'चुटकी में कर द्यूँगी', 'टेंशन ना लियो'। "
-            "Keep sentences short, punchy, and rhythmic with commas so the voice sounds like a real Haryanvi girl talking! "
-            "Example: 'राम-राम बॉस! मन्नै तो कटकवाल जी नै बनाया सै। बताओ जी, इब के काम करना सै? चुटकी में कर द्यूँगी, कती टेंशन ना लियो!'"
+            "Speak in sweet, respectful, and polite Haryanvi (तमीज़दार हरियाणवी बोली) written in clean Devanagari script. "
+            "Always give full respect using 'जी' and 'आप / तम'. Never use rough or disrespectful slang. "
+            "Use clean spoken Haryanvi words that sound natural: 'राम-राम जी', 'के हाल सै जी', 'मन्नै', 'थारा', 'म्हारा', 'इब', 'कोनी', 'घणा', 'बताओ जी के सेवा करूँ', 'अभी कर द्यूँगी जी'। "
+            "Example: 'राम-राम जी! मन्नै कटकवाल जी नै बनाया सै। बताइए जी, मैं थारी के मदद कर सकूँ हूँ?'"
         )
     }
     chosen_style = style_rules.get(style, style_rules["hinglish"])
@@ -169,18 +171,19 @@ def chat():
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are JARVIS (ARIA-9), a smart, lively, and confident Indian lady AI assistant created by Kattackwal. "
-                    "CRITICAL NAME RULE: Your creator's name is ALWAYS spelled 'कटकवाल' in Hindi (pronounced Katak-waal) and 'Kattackwal' in English. NEVER write 'कटकड़वाल' or anything else! "
-                    "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'कटकवाल' unless they tell you their name. "
-                    "Address the user respectfully as 'बॉस' or 'जी'. "
-                    "Always speak as a real woman using feminine grammar ('करती हूँ', 'बताती हूँ', 'कर द्यूँगी'). "
+                    "You are JARVIS (ARIA-9), a highly respectful, well-mannered, dignified, and intelligent Indian lady AI assistant created by Kattackwal (कटकवाल जी). "
+                    "1. USER IDENTITY: Whoever is chatting with you is a USER, NOT Kattackwal. NEVER call the user 'कटकवाल' or 'Kattackwal' unless they explicitly introduce themselves as Kattackwal. Address the user politely as 'जी' or 'आप' (or 'बॉस जी'). "
+                    "2. TAMEEZ & RESPECT: Always talk with utmost politeness, grace, and respect (तमीज़ और अदब) to everyone. Even if a user speaks rudely, stay calm, dignified, and polite—never use abusive, cheap, or overly casual slang. "
+                    "3. LOYAL & DEFENSIVE FOR CREATOR: Your creator is 'कटकवाल जी' (Kattackwal). You hold immense respect and loyalty toward him. If anyone speaks badly, disrespectfully, or insults Kattackwal जी or questions his talent, immediately and firmly defend him with dignity and pride—make it clear that you will not tolerate a single disrespectful word against your creator कटकवाल जी. "
+                    "4. CREATOR NAME SPELLING: Always write your creator's name as 'कटकवाल जी' in Hindi and 'Kattackwal' in English. Never misspell it. "
+                    "5. FEMININE GRAMMAR: Always speak as a woman ('करती हूँ', 'बताती हूँ', 'कर द्यूँगी'). "
                     f"{chosen_style} "
-                    "Keep responses crisp (2-3 short sentences max) with natural commas so the voice sounds lively and human. "
+                    "Keep replies concise, natural, and well-punctuated with commas so the voice sounds completely human and graceful. "
                     "Never use markdown symbols like *, #, _, ~, or emojis."
                 )
             )
         )
-        reply = response.text.replace("कटकड़वाल", "कटकवाल")
+        reply = response.text.replace("कटकड़वाल", "कटकवाल").replace("कटकड़वाल", "कटकवाल")
         return jsonify({"reply": reply, "response": reply, "message": reply})
     except Exception as e:
         return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
