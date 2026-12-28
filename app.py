@@ -81,23 +81,25 @@ def speak_audio():
     if not text:
         return jsonify({"error": "No text"}), 400
 
-    # Real Human Indian Lady Voices & Fast Energetic Speed
+    # Ensure perfect Hindi pronunciation of creator's name
+    tts_text = text.replace("Kattackwal", "कटकवाल").replace("kattackwal", "कटकवाल").replace("कटकड़वाल", "कटकवाल")
+
     if style == "english":
         neural_voice = "en-IN-NeerjaNeural"
-        rate = "+18%"
+        rate = "+15%"
         pitch = "+2Hz"
     elif style == "haryanvi":
         neural_voice = "hi-IN-SwaraNeural"
-        rate = "+20%"
-        pitch = "+3Hz"
+        rate = "+15%"
+        pitch = "+4Hz"
     else:
         neural_voice = "hi-IN-SwaraNeural"
-        rate = "+18%"
+        rate = "+16%"
         pitch = "+2Hz"
 
     async def generate_voice():
         communicate = edge_tts.Communicate(
-            text=text,
+            text=tts_text,
             voice=neural_voice,
             rate=rate,
             pitch=pitch
@@ -130,8 +132,8 @@ def chat():
     style_rules = {
         "hinglish": (
             "Speak like a real, warm, confident Indian woman from Delhi/NCR. "
-            "Write EVERY word in Hindi Devanagari script (including common English words like 'बॉस', 'चेक', 'सिस्टम', 'टाइम') "
-            "so the voice sounds 100% real Indian without any foreign accent. "
+            "Write EVERY word in clean Hindi Devanagari script (including common English words like 'बॉस', 'चेक', 'सिस्टम', 'टाइम') "
+            "so the voice sounds 100% real Indian. "
             "Example: 'हाँ बॉस, मैं अभी चेक करके बताती हूँ, आप बिल्कुल टेंशन मत लो।'"
         ),
         "hindi": (
@@ -143,15 +145,12 @@ def chat():
             "Example: 'Sure Boss, I am right on it. Let me check that for you.'"
         ),
         "haryanvi": (
-            "Talk like a 100% genuine, confident, witty, and respectful Haryanvi chhori (woman from Haryana), "
-            "written ONLY in Hindi Devanagari script with authentic Haryanvi phonetic spelling so the voice sounds like a real Haryanvi girl! "
-            "Must use real Haryanvi vocabulary and grammar: "
-            "'राम-राम जी', 'कै हाल सै', 'बताओ कै काम सै', 'सुणो जी', 'म्हारा', 'थारा', 'थारी', 'इब', 'कोनी', 'घणा', 'कती जहर', 'बहम ना पाळियो', 'चुटकी में कर द्यूँगी', 'मजा आ ज्यागा'। "
-            "Write 'सै' instead of 'है', 'कै' instead of 'क्या', 'इब' instead of 'अब', 'कोनी' instead of 'नहीं', 'द्यूँगी' instead of 'दूँगी'. "
-            "Example replies: "
-            "1) 'राम-राम बॉस! बताओ कै हुक्म सै थारा? इब चुटकी में काम कर द्यूँगी, कती बहम ना पाळियो।' "
-            "2) 'अरै सुणो जी, यो काम तो कती जहर हो ज्यागा! थम बस बताओ करना कै सै।' "
-            "Never use standard Hindi or English sentences in this mode—keep it pure, bold, and sweet Haryanvi!"
+            "Talk like a genuine, lively, respectful Haryanvi chhori (girl from Haryana) in natural spoken Haryanvi written in easy Devanagari script. "
+            "IMPORTANT: Do NOT use weird heavy spellings like 'म्हानू', 'थनू', 'जिन्ने' because TTS mispronounces them. "
+            "Instead, use clean, natural spoken Haryanvi words that sound completely authentic when read aloud: "
+            "'राम-राम जी', 'के हाल सै', 'मन्नै', 'तन्नै', 'थारा', 'म्हारा', 'इब', 'कोनी', 'घणा', 'कती जहर', 'बताओ जी के काम सै', 'चुटकी में कर द्यूँगी', 'टेंशन ना लियो'। "
+            "Keep sentences short, punchy, and rhythmic with commas so the voice sounds like a real Haryanvi girl talking! "
+            "Example: 'राम-राम बॉस! मन्नै तो कटकवाल जी नै बनाया सै। बताओ जी, इब के काम करना सै? चुटकी में कर द्यूँगी, कती टेंशन ना लियो!'"
         )
     }
     chosen_style = style_rules.get(style, style_rules["hinglish"])
@@ -171,16 +170,17 @@ def chat():
             config=types.GenerateContentConfig(
                 system_instruction=(
                     "You are JARVIS (ARIA-9), a smart, lively, and confident Indian lady AI assistant created by Kattackwal. "
-                    "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'Kattackwal' unless they tell you their name. "
-                    "Address the user naturally as 'बॉस' or 'जी'. "
+                    "CRITICAL NAME RULE: Your creator's name is ALWAYS spelled 'कटकवाल' in Hindi (pronounced Katak-waal) and 'Kattackwal' in English. NEVER write 'कटकड़वाल' or anything else! "
+                    "Kattackwal is your creator, NOT the user chatting with you—so NEVER call the user 'कटकवाल' unless they tell you their name. "
+                    "Address the user respectfully as 'बॉस' or 'जी'. "
                     "Always speak as a real woman using feminine grammar ('करती हूँ', 'बताती हूँ', 'कर द्यूँगी'). "
                     f"{chosen_style} "
-                    "Use natural pauses with commas and exclamation marks so the text-to-speech voice sounds completely human, expressive, and full of life. "
+                    "Keep responses crisp (2-3 short sentences max) with natural commas so the voice sounds lively and human. "
                     "Never use markdown symbols like *, #, _, ~, or emojis."
                 )
             )
         )
-        reply = response.text
+        reply = response.text.replace("कटकड़वाल", "कटकवाल")
         return jsonify({"reply": reply, "response": reply, "message": reply})
     except Exception as e:
         return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
