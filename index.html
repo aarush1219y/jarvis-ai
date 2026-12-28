@@ -214,7 +214,7 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
       <strong>💻 Windows PC / Laptop (EXE App):</strong><br>
       Browser ke address bar ke right side mein <b>Install icon (💻↓)</b> par click karein, ya <b>Menu (⋮) → Save and share → Install JARVIS</b> dabayein.
     </div>
-    <button class="full" type="button" onclick="document.getElementById('installModal').style.display='none'">GOT IT, BOSS!</button>
+    <button class="full" type="button" onclick="document.getElementById('installModal').style.display='none'">GOT IT, JI!</button>
   </div>
 </div>
 <div class="cockpit">
@@ -254,12 +254,12 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     <div>
       <div class="hud-title"><span>AI CONVERSATION</span><span id="connection">READY</span></div>
       <div id="chat">
-        <div class="msg bot">Namaste Boss! Mujhe Kattackwal ji ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?</div>
+        <div class="msg bot">नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?</div>
       </div>
     </div>
     <div>
       <div class="controls">
-        <input id="message" placeholder="JARVIS se kuch bhi poochiye ji..." autocomplete="off">
+        <input id="message" placeholder="JARVIS से कुछ भी पूछिए जी..." autocomplete="off">
         <button id="micBtn" type="button">🎤</button>
         <button id="sendBtn" type="button">SEND</button>
       </div>
@@ -327,7 +327,7 @@ let speechEnabled = true;
 let greeted = false;
 let currentAudio = null;
 let isSpeaking = false;
-const welcomeMsg = "Namaste Boss! Mujhe Kattackwal ji ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
+const welcomeMsg = "नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?";
 
 const eqContainer = document.getElementById("eqBars");
 const bars = new Array();
@@ -517,8 +517,8 @@ function browserFallbackSpeak(text) {
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "hi-IN";
-  u.pitch = 1.1;
-  u.rate = 1.03;
+  u.pitch = 1.15;
+  u.rate = 1.15;
   u.onend = function() {
     isSpeaking = false;
     orbState.textContent = "STANDBY MODE";
