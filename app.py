@@ -3,10 +3,15 @@ import io
 import zlib
 import struct
 import asyncio
-import edge_tts
 from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
+
+try:
+    import edge_tts
+    HAS_EDGE_TTS = True
+except ImportError:
+    HAS_EDGE_TTS = False
 
 app = Flask(__name__)
 
@@ -36,7 +41,11 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
+    return jsonify({
+        "status": "online",
+        "service": "JARVIS by Kattackwal",
+        "neural_voice": HAS_EDGE_TTS
+    })
 
 @app.get("/icon.png")
 def app_icon():
@@ -61,28 +70,17 @@ def manifest():
 def service_worker():
     return 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));', 200, {"Content-Type": "application/javascript"}
 
-@app.get("/sitemap.xml")
-def sitemap():
-    ns = "http://sitemaps.org" + "/schemas/sitemap/0.9"
-    site_url = "https://onrender.com"
-    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="{ns}">
-  <url>
-    <loc>{site_url}</loc>
-    <priority>1.0</priority>
-  </url>
-</urlset>"""
-    return xml, 200, {"Content-Type": "application/xml"}
-
 @app.post("/speak")
 def speak_audio():
+    if not HAS_EDGE_TTS:
+        return jsonify({"error": "edge-tts not installed on server"}), 503
+
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
     style = (data.get("style") or "hinglish").lower()
     if not text:
         return jsonify({"error": "No text"}), 400
 
-    # Real Indian Lady Voices
     if style == "english":
         neural_voice = "en-IN-NeerjaNeural"
         rate = "+0%"
@@ -131,8 +129,7 @@ def chat():
     style_rules = {
         "hinglish": (
             "Write your reply in natural Indian Hindi Devanagari script mixed with common English words written in Hindi script "
-            "(for example: 'हाँ बॉस, मैं अभी चेक करके बताती हूँ' or 'बिल्कुल, ये काम अभी हो जाएगा'). "
-            "Writing in Devanagari ensures a 100% authentic Indian accent without foreign pronunciation."
+            "(for example: 'हाँ बॉस, मैं अभी चेक करके बताती हूँ' or 'बिल्कुल, ये काम अभी हो जाएगा')."
         ),
         "hindi": (
             "Write your reply in clean, sweet, natural spoken Hindi using Devanagari script "
@@ -142,10 +139,10 @@ def chat():
             "Write your reply in warm, natural Indian English (for example: 'Sure Boss, let me help you with that right away')."
         ),
         "haryanvi": (
-            "Speak in 100% authentic, sweet, and respectful Haryanvi dialect written ONLY in Devanagari script so it sounds real! "
+            "Speak in 100% authentic, sweet, and respectful Haryanvi dialect written ONLY in Devanagari script! "
             "Use genuine Haryanvi grammar and words like: 'के हाल सै जी', 'बताओ के काम सै', 'म्हारा', 'थारा', 'घणा बढ़िया', 'इब कर द्यूंगी', 'कोनी', 'सै', 'अर'. "
             "Example tone: 'राम-राम जी! बताओ के सेवा करूँ थारी? इब चुटकी में काम कर द्यूंगी।' "
-            "Never speak standard Hindi or English in this mode—keep it pure, natural Haryanvi."
+            "Never use standard Hindi or English words in this mode—keep it pure, natural Haryanvi."
         )
     }
     chosen_style = style_rules.get(style, style_rules["hinglish"])
@@ -182,4 +179,3 @@ def chat():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
     app.run(host="0.0.0.0", port=port)
-
