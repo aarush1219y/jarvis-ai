@@ -17,7 +17,7 @@
   --pink: #ff0055;
   --green: #00ff9d;
   --bg: #010308;
-  --panel: rgba(3, 12, 26, 0.8);
+  --panel: rgba(3, 12, 26, 0.82);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -220,12 +220,14 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 @keyframes scanMove { 0% { top: 0%; } 100% { top: 100%; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media(max-width: 1050px) {
-.cockpit { grid-template-columns: 1fr; padding: 10px; }
-header { justify-content: center; text-align: center; }
-.lady-stage { height: 330px; }
-#chat { height: 44vh; }
+  .cockpit { grid-template-columns: 1fr; padding: 10px; }
+  header { justify-content: center; text-align: center; }
+  .lady-stage { height: 330px; }
+  #chat { height: 44vh; }
 }
-  <body>
+</style>
+</head>
+<body>
 <canvas id="bgCanvas"></canvas>
 <div class="hud-grid-overlay"></div>
 <div class="scanline"></div>
@@ -324,7 +326,7 @@ header { justify-content: center; text-align: center; }
     </div>
   </div>
 </div>
-  <script>
+<script>
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function() {});
 }
@@ -885,89 +887,89 @@ document.getElementById("micBtn").onclick = function() {
     const firstResult = event.results.item(0);
     input.value = firstResult.item(0).transcript;
     statusText.textContent = "VOICE RECEIVED";
-sendMessage();
-};
-recognition.onerror = function() {
-micBtn.classList.remove("mic-live");
-orbState.textContent = "STANDBY MODE";
-statusText.textContent = "MIC ERROR";
-};
-recognition.onend = function() {
-micBtn.classList.remove("mic-live");
-if (statusText.textContent === "LISTENING...") {
-orbState.textContent = "STANDBY MODE";
-statusText.textContent = "SYSTEM READY";
-}
-};
-recognition.start();
+    sendMessage();
+  };
+  recognition.onerror = function() {
+    micBtn.classList.remove("mic-live");
+    orbState.textContent = "STANDBY MODE";
+    statusText.textContent = "MIC ERROR";
+  };
+  recognition.onend = function() {
+    micBtn.classList.remove("mic-live");
+    if (statusText.textContent === "LISTENING...") {
+      orbState.textContent = "STANDBY MODE";
+      statusText.textContent = "SYSTEM READY";
+    }
+  };
+  recognition.start();
 };
 function renderNotes() {
-const raw = localStorage.getItem("jarvis_notes");
-const notes = raw ? JSON.parse(raw) : new Array();
-const box = document.getElementById("notes");
-box.innerHTML = "";
-notes.forEach(function(note, index) {
-const div = document.createElement("div");
-div.className = "note-item";
-const span = document.createElement("span");
-span.textContent = note;
-const btn = document.createElement("button");
-btn.textContent = "×";
-btn.onclick = function() {
-notes.splice(index, 1);
-localStorage.setItem("jarvis_notes", JSON.stringify(notes));
-renderNotes();
-};
-div.append(span, btn);
-box.appendChild(div);
-});
+  const raw = localStorage.getItem("jarvis_notes");
+  const notes = raw ? JSON.parse(raw) : new Array();
+  const box = document.getElementById("notes");
+  box.innerHTML = "";
+  notes.forEach(function(note, index) {
+    const div = document.createElement("div");
+    div.className = "note-item";
+    const span = document.createElement("span");
+    span.textContent = note;
+    const btn = document.createElement("button");
+    btn.textContent = "×";
+    btn.onclick = function() {
+      notes.splice(index, 1);
+      localStorage.setItem("jarvis_notes", JSON.stringify(notes));
+      renderNotes();
+    };
+    div.append(span, btn);
+    box.appendChild(div);
+  });
 }
 document.getElementById("saveNoteBtn").onclick = function() {
-const noteInput = document.getElementById("noteInput");
-const value = noteInput.value.trim();
-if (!value) return;
-const raw = localStorage.getItem("jarvis_notes");
-const notes = raw ? JSON.parse(raw) : new Array();
-notes.push(value);
-localStorage.setItem("jarvis_notes", JSON.stringify(notes));
-noteInput.value = "";
-renderNotes();
+  const noteInput = document.getElementById("noteInput");
+  const value = noteInput.value.trim();
+  if (!value) return;
+  const raw = localStorage.getItem("jarvis_notes");
+  const notes = raw ? JSON.parse(raw) : new Array();
+  notes.push(value);
+  localStorage.setItem("jarvis_notes", JSON.stringify(notes));
+  noteInput.value = "";
+  renderNotes();
 };
 function renderTasks() {
-const raw = localStorage.getItem("jarvis_tasks");
-const tasks = raw ? JSON.parse(raw) : new Array();
-const box = document.getElementById("tasks");
-box.innerHTML = "";
-tasks.forEach(function(task, index) {
-const div = document.createElement("div");
-div.className = "note-item";
-const span = document.createElement("span");
-span.textContent = task;
-const btn = document.createElement("button");
-btn.textContent = "✓";
-btn.onclick = function() {
-tasks.splice(index, 1);
-localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
-renderTasks();
-};
-div.append(span, btn);
-box.appendChild(div);
-});
+  const raw = localStorage.getItem("jarvis_tasks");
+  const tasks = raw ? JSON.parse(raw) : new Array();
+  const box = document.getElementById("tasks");
+  box.innerHTML = "";
+  tasks.forEach(function(task, index) {
+    const div = document.createElement("div");
+    div.className = "note-item";
+    const span = document.createElement("span");
+    span.textContent = task;
+    const btn = document.createElement("button");
+    btn.textContent = "✓";
+    btn.onclick = function() {
+      tasks.splice(index, 1);
+      localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
+      renderTasks();
+    };
+    div.append(span, btn);
+    box.appendChild(div);
+  });
 }
 document.getElementById("addTaskBtn").onclick = function() {
-const taskInput = document.getElementById("taskInput");
-const value = taskInput.value.trim();
-if (!value) return;
-const raw = localStorage.getItem("jarvis_tasks");
-const tasks = raw ? JSON.parse(raw) : new Array();
-tasks.push(value);
-localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
-taskInput.value = "";
-renderTasks();
+  const taskInput = document.getElementById("taskInput");
+  const value = taskInput.value.trim();
+  if (!value) return;
+  const raw = localStorage.getItem("jarvis_tasks");
+  const tasks = raw ? JSON.parse(raw) : new Array();
+  tasks.push(value);
+  localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
+  taskInput.value = "";
+  renderTasks();
 };
 loadHistory();
 renderNotes();
 renderTasks();
-    </script>
+</script>
 </body>
 </html>
