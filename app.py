@@ -3,9 +3,13 @@ import io
 import zlib
 import struct
 import asyncio
+from functools import lru_cache
 from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 try:
     import edge_tts
@@ -14,9 +18,12 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+limiter = Limiter(get_remote_address, app=app)
 
 API_KEY = os.environ.get("AI_API_KEY")
 
+@lru_cache(maxsize=1)
 def make_png(size=512):
     raw = bytearray()
     c = size // 2
@@ -44,7 +51,8 @@ def health():
     return jsonify({
         "status": "online",
         "service": "JARVIS by Kattackwal",
-        "neural_voice": HAS_EDGE_TTS
+        "neural_voice": HAS_EDGE_TTS,
+        "version": "language-fix-2"
     })
 
 @app.get("/icon.png")
@@ -61,8 +69,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#01040a",
-        "theme_color": "#00f3ff",
+        "background_color": "#ffffff",
+        "theme_color": "#000000",
         "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
     })
 
@@ -71,6 +79,7 @@ def service_worker():
     return 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));', 200, {"Content-Type": "application/javascript"}
 
 @app.post("/speak")
+@limiter.limit("10 per minute")
 def speak_audio():
     if not HAS_EDGE_TTS:
         return jsonify({"error": "edge-tts not installed on server"}), 503
@@ -80,6 +89,8 @@ def speak_audio():
     style = (data.get("style") or "hinglish").lower()
     if not text:
         return jsonify({"error": "No text"}), 400
+    if len(text) > 4000:
+        return jsonify({"error": "Text bahut lamba hai."}), 400
 
     tts_text = (
         text.replace("Kattackwal", "कटकवाल")
@@ -119,9 +130,11 @@ def speak_audio():
         audio_stream = asyncio.run(generate_voice())
         return send_file(audio_stream, mimetype="audio/mpeg")
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app.logger.exception("TTS error")
+        return jsonify({"error": "Awaaz nahi ban payi."}), 500
 
 @app.post("/chat")
+@limiter.limit("10 per minute")
 def chat():
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
@@ -130,15 +143,17 @@ def chat():
 
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
+    if len(message) > 2000:
+        return jsonify({"error": "Message bahut lamba hai."}), 400
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
     style_rules = {
         "hinglish": (
-            "Speak like a very polite, graceful, and educated Indian woman. "
-            "Write EVERY word in clean Hindi Devanagari script (including common English words like 'बॉस', 'जी', 'चेक', 'सिस्टम') "
-            "so the voice sounds 100% real Indian. "
-            "Example: 'जी ज़रूर, मैं अभी चेक करके आपको बताती हूँ।'"
+            "Reply in the same language and script as the user's latest message, even if earlier replies used another. "
+            "If the user writes English, reply in English. "
+            "If the user writes Hinglish in Roman letters, reply in Hinglish in Roman letters. "
+            "If the user writes in Devanagari, reply in Devanagari."
         ),
         "hindi": (
             "Speak in very sweet, respectful, and cultured spoken Hindi written in Devanagari script. "
@@ -146,6 +161,7 @@ def chat():
         ),
         "english": (
             "Speak in polite, warm, and respectful Indian English like a well-mannered Indian woman. "
+            "Always reply only in English, in Roman letters, even if the user or earlier replies use Hindi. "
             "Example: 'Certainly, I will help you with that right away.'"
         ),
         "haryanvi": (
@@ -156,6 +172,14 @@ def chat():
         )
     }
     chosen_style = style_rules.get(style, style_rules["hinglish"])
+
+    hindi_script = any("\u0900" <= ch <= "\u097f" for ch in message)
+    if style == "english":
+        language_rule = "Write the whole reply in English only. Do not use any Devanagari or Hindi words."
+    elif style == "hinglish" and not hindi_script:
+        language_rule = "Write the whole reply in Roman (Latin) letters only, never Devanagari. If the user wrote English, answer in English; if Hinglish, answer in Roman Hinglish."
+    else:
+        language_rule = "Write the reply in Devanagari script."
 
     try:
         client = genai.Client(api_key=API_KEY)
@@ -179,14 +203,16 @@ def chat():
                     "5. FEMININE GRAMMAR: Always speak as a woman ('करती हूँ', 'बताती हूँ', 'कर द्यूँगी'). "
                     f"{chosen_style} "
                     "Keep replies concise, natural, and well-punctuated with commas so the voice sounds completely human and graceful. "
-                    "Never use markdown symbols like *, #, _, ~, or emojis."
+                    "Never use markdown symbols like *, #, _, ~, or emojis. "
+                    f"FINAL LANGUAGE RULE, which overrides every earlier instruction, example and past reply: {language_rule}"
                 )
             )
         )
         reply = response.text.replace("कटकड़वाल", "कटकवाल").replace("कटकड़वाल", "कटकवाल")
         return jsonify({"reply": reply, "response": reply, "message": reply})
     except Exception as e:
-        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
+        app.logger.exception("Gemini error")
+        return jsonify({"error": "AI se jawab nahi mila, thodi der baad try karein."}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
