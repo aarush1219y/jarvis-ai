@@ -268,8 +268,7 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     <div class="hud-box">
       <div class="hud-title">
         <span>ARIA-X FEMALE ANDROID</span>
-        <button class="ghost" type="button" id="changeAvatarBtn" style="padding:3px 8px; font-size:9px;">📸 CUSTOM PHOTO</button>
-        <input type="file" id="avatarUpload" accept="image/*" style="display:none;">
+        <span style="color:var(--gold); font-size:10px;">ONLINE</span>
       </div>
       <div class="lady-stage">
         <div class="hud-reticle"><span>CHASSIS: TITANIUM-X</span><span>SYNC: 99.9%</span></div>
@@ -356,7 +355,7 @@ function quickAsk(q) {
   sendMessage();
 }
 const eqContainer = document.getElementById("eqBars");
-const bars = new Array();
+const bars = [];
 for (let i = 0; i < 24; i++) {
   const b = document.createElement("div");
   b.className = "eq-bar";
@@ -371,7 +370,7 @@ function resizeBg() {
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);
-const nodes = new Array();
+const nodes = [];
 for (let i = 0; i < 65; i++) {
   nodes.push({
     x: Math.random() * window.innerWidth,
@@ -383,7 +382,7 @@ for (let i = 0; i < 65; i++) {
 function animBg() {
   bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
   for (let i = 0; i < nodes.length; i++) {
-    const a = nodes.at(i);
+    const a = nodes[i];
     a.x += a.vx;
     a.y += a.vy;
     if (a.x < 0 || a.x > bgCanvas.width) a.vx *= -1;
@@ -393,7 +392,7 @@ function animBg() {
     bgCtx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
     bgCtx.fill();
     for (let j = i + 1; j < nodes.length; j++) {
-      const b = nodes.at(j);
+      const b = nodes[j];
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
       if (dist < 130) {
         bgCtx.strokeStyle = "rgba(0, 243, 255, " + (0.18 * (1 - dist / 130)) + ")";
@@ -410,30 +409,6 @@ function animBg() {
 animBg();
 const avCanvas = document.getElementById("avatarCanvas");
 const avCtx = avCanvas.getContext("2d");
-let customPhoto = null;
-const savedAvatar = localStorage.getItem("jarvis_custom_avatar");
-if (savedAvatar) {
-  const img = new Image();
-  img.onload = function() { customPhoto = img; };
-  img.src = savedAvatar;
-}
-document.getElementById("changeAvatarBtn").onclick = function() {
-  document.getElementById("avatarUpload").click();
-};
-document.getElementById("avatarUpload").onchange = function(e) {
-  const file = e.target.files.item(0);
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = function() {
-      customPhoto = img;
-      localStorage.setItem("jarvis_custom_avatar", ev.target.result);
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-};
 function drawCyberLadyRobot() {
   const w = avCanvas.width;
   const h = avCanvas.height;
@@ -441,7 +416,7 @@ function drawCyberLadyRobot() {
   if (isSpeaking && analyser && dataArray) {
     analyser.getByteFrequencyData(dataArray);
     let sum = 0;
-    for (let i = 2; i < 24; i++) sum += dataArray.at(i);
+    for (let i = 2; i < 24; i++) sum += dataArray[i];
     const avg = sum / 22;
     const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 88));
     mouthOpen += (targetOpen - mouthOpen) * 0.5;
@@ -464,21 +439,6 @@ function drawCyberLadyRobot() {
   avCtx.save();
   avCtx.translate(w / 2, hoverY + 10);
   avCtx.rotate(tilt);
-  if (customPhoto) {
-    const scale = Math.max(w / customPhoto.width, h / customPhoto.height);
-    const iw = customPhoto.width * scale;
-    const ih = customPhoto.height * scale;
-    avCtx.drawImage(customPhoto, -iw / 2, 0, iw, ih);
-    if (mouthOpen > 0.08) {
-      avCtx.fillStyle = "rgba(0, 243, 255, " + (mouthOpen * 0.7) + ")";
-      avCtx.beginPath();
-      avCtx.ellipse(0, h * 0.43, 15, 2 + mouthOpen * 7, 0, 0, Math.PI * 2);
-      avCtx.fill();
-    }
-    avCtx.restore();
-    requestAnimationFrame(drawCyberLadyRobot);
-    return;
-  }
   const finGrad = avCtx.createLinearGradient(0, 25, 0, 220);
   finGrad.addColorStop(0, "#051428");
   finGrad.addColorStop(1, "#0b2e59");
@@ -576,7 +536,7 @@ function drawCyberLadyRobot() {
   avCtx.lineTo(-5, 71);
   avCtx.closePath();
   avCtx.fill();
-  new Array(-51, 51).forEach(function(earX) {
+  [-51, 51].forEach(function(earX) {
     avCtx.fillStyle = "#091c36";
     avCtx.beginPath();
     avCtx.rect(earX - 5, 106, 10, 32);
@@ -585,7 +545,7 @@ function drawCyberLadyRobot() {
     avCtx.lineWidth = 1.8;
     avCtx.stroke();
   });
-  new Array(-21, 21).forEach(function(ex) {
+  [-21, 21].forEach(function(ex) {
     avCtx.fillStyle = "#031024";
     avCtx.beginPath();
     avCtx.ellipse(ex, 112, 13, 6.5, ex < 0 ? -0.08 : 0.08, 0, Math.PI * 2);
@@ -679,7 +639,7 @@ function saveHistory() {
 function loadHistory() {
   try {
     const raw = localStorage.getItem("jarvis_history");
-    const saved = raw ? JSON.parse(raw) : new Array();
+    const saved = raw ? JSON.parse(raw) : [];
     if (saved && saved.length > 0) {
       chat.innerHTML = "";
       saved.forEach(function(m) { addMessage(m.text, m.type); });
@@ -852,8 +812,8 @@ document.getElementById("micBtn").onclick = function() {
   };
   recognition.onresult = function(event) {
     micBtn.classList.remove("mic-live");
-    const firstResult = event.results.item(0);
-    input.value = firstResult.item(0).transcript;
+    const firstResult = event.results[0];
+    input.value = firstResult[0].transcript;
     statusText.textContent = "VOICE RECEIVED";
     sendMessage();
   };
@@ -873,7 +833,7 @@ document.getElementById("micBtn").onclick = function() {
 };
 function renderNotes() {
   const raw = localStorage.getItem("jarvis_notes");
-  const notes = raw ? JSON.parse(raw) : new Array();
+  const notes = raw ? JSON.parse(raw) : [];
   const box = document.getElementById("notes");
   box.innerHTML = "";
   notes.forEach(function(note, index) {
@@ -897,7 +857,7 @@ document.getElementById("saveNoteBtn").onclick = function() {
   const value = noteInput.value.trim();
   if (!value) return;
   const raw = localStorage.getItem("jarvis_notes");
-  const notes = raw ? JSON.parse(raw) : new Array();
+  const notes = raw ? JSON.parse(raw) : [];
   notes.push(value);
   localStorage.setItem("jarvis_notes", JSON.stringify(notes));
   noteInput.value = "";
@@ -905,7 +865,7 @@ document.getElementById("saveNoteBtn").onclick = function() {
 };
 function renderTasks() {
   const raw = localStorage.getItem("jarvis_tasks");
-  const tasks = raw ? JSON.parse(raw) : new Array();
+  const tasks = raw ? JSON.parse(raw) : [];
   const box = document.getElementById("tasks");
   box.innerHTML = "";
   tasks.forEach(function(task, index) {
@@ -929,15 +889,15 @@ document.getElementById("addTaskBtn").onclick = function() {
   const value = taskInput.value.trim();
   if (!value) return;
   const raw = localStorage.getItem("jarvis_tasks");
-  const tasks = raw ? JSON.parse(raw) : new Array();
-tasks.push(value);
-localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
-taskInput.value = "";
-renderTasks();
+  const tasks = raw ? JSON.parse(raw) : [];
+  tasks.push(value);
+  localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
+  taskInput.value = "";
+  renderTasks();
 };
 loadHistory();
 renderNotes();
 renderTasks();
-  </script>
+</script>
 </body>
 </html>
