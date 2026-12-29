@@ -1,15 +1,12 @@
 import os
 import io
+import wave
 import zlib
 import struct
 import asyncio
-from functools import lru_cache
 from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 try:
     import edge_tts
@@ -18,12 +15,9 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 app = Flask(__name__)
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
-limiter = Limiter(get_remote_address, app=app)
 
 API_KEY = os.environ.get("AI_API_KEY")
 
-@lru_cache(maxsize=1)
 def make_png(size=512):
     raw = bytearray()
     c = size // 2
@@ -42,6 +36,16 @@ def make_png(size=512):
     ihdr = struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
 
+def pcm_to_wav(pcm_data, sample_rate=24000):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm_data)
+    buf.seek(0)
+    return buf
+
 @app.get("/")
 def home():
     return send_from_directory(".", "index.html")
@@ -51,8 +55,8 @@ def health():
     return jsonify({
         "status": "online",
         "service": "JARVIS by Kattackwal",
-        "neural_voice": HAS_EDGE_TTS,
-        "version": "language-fix-2"
+        "gemini_tts": bool(API_KEY),
+        "fallback_tts": HAS_EDGE_TTS
     })
 
 @app.get("/icon.png")
@@ -69,8 +73,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#ffffff",
-        "theme_color": "#000000",
+        "background_color": "#01040a",
+        "theme_color": "#00f3ff",
         "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
     })
 
@@ -79,18 +83,12 @@ def service_worker():
     return 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));', 200, {"Content-Type": "application/javascript"}
 
 @app.post("/speak")
-@limiter.limit("10 per minute")
 def speak_audio():
-    if not HAS_EDGE_TTS:
-        return jsonify({"error": "edge-tts not installed on server"}), 503
-
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
     style = (data.get("style") or "hinglish").lower()
     if not text:
         return jsonify({"error": "No text"}), 400
-    if len(text) > 4000:
-        return jsonify({"error": "Text bahut lamba hai."}), 400
 
     tts_text = (
         text.replace("Kattackwal", "कटकवाल")
@@ -99,42 +97,57 @@ def speak_audio():
         .replace("कटकड़वाल", "कटकवाल")
     )
 
-    if style == "english":
-        neural_voice = "en-IN-NeerjaNeural"
-        rate = "+15%"
-        pitch = "+2Hz"
-    elif style == "haryanvi":
-        neural_voice = "hi-IN-SwaraNeural"
-        rate = "+14%"
-        pitch = "+3Hz"
-    else:
-        neural_voice = "hi-IN-SwaraNeural"
-        rate = "+15%"
-        pitch = "+2Hz"
+    # 1. Primary: Google Gemini Native Voice (Aoede - Gemini App Style)
+    if API_KEY:
+        try:
+            client = genai.Client(api_key=API_KEY)
+            tone_hint = {
+                "hindi": "Speak clearly, politely, and warmly in natural Indian Hindi female voice at a brisk pace: ",
+                "english": "Speak clearly, politely, and warmly in natural Indian English female voice at a brisk pace: ",
+                "hinglish": "Speak clearly, politely, and warmly like a helpful, smart Indian woman at a brisk pace: "
+            }.get(style, "Speak clearly, politely, and warmly like a helpful, smart Indian woman at a brisk pace: ")
 
-    async def generate_voice():
-        communicate = edge_tts.Communicate(
-            text=tts_text,
-            voice=neural_voice,
-            rate=rate,
-            pitch=pitch
-        )
-        audio_bytes = io.BytesIO()
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_bytes.write(chunk["data"])
-        audio_bytes.seek(0)
-        return audio_bytes
+            tts_response = client.models.generate_content(
+                model="gemini-2.5-flash-preview-tts",
+                contents=f"{tone_hint}{tts_text}",
+                config=types.GenerateContentConfig(
+                    response_modalities=["AUDIO"],
+                    speech_config=types.SpeechConfig(
+                        voice_config=types.VoiceConfig(
+                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                                voice_name="Aoede"
+                            )
+                        )
+                    )
+                )
+            )
+            part = tts_response.candidates[0].content.parts[0]
+            if part.inline_data and part.inline_data.data:
+                wav_stream = pcm_to_wav(part.inline_data.data)
+                return send_file(wav_stream, mimetype="audio/wav")
+        except Exception:
+            pass
 
-    try:
-        audio_stream = asyncio.run(generate_voice())
-        return send_file(audio_stream, mimetype="audio/mpeg")
-    except Exception as e:
-        app.logger.exception("TTS error")
-        return jsonify({"error": "Awaaz nahi ban payi."}), 500
+    # 2. Backup Fallback: Edge Neural TTS
+    if HAS_EDGE_TTS:
+        neural_voice = "en-IN-NeerjaNeural" if style == "english" else "hi-IN-SwaraNeural"
+        async def generate_voice():
+            communicate = edge_tts.Communicate(text=tts_text, voice=neural_voice, rate="+15%", pitch="+2Hz")
+            audio_bytes = io.BytesIO()
+            async for chunk in communicate.stream():
+                if chunk["type"] == "audio":
+                    audio_bytes.write(chunk["data"])
+            audio_bytes.seek(0)
+            return audio_bytes
+        try:
+            audio_stream = asyncio.run(generate_voice())
+            return send_file(audio_stream, mimetype="audio/mpeg")
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    return jsonify({"error": "TTS service unavailable"}), 503
 
 @app.post("/chat")
-@limiter.limit("10 per minute")
 def chat():
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
@@ -143,43 +156,26 @@ def chat():
 
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
-    if len(message) > 2000:
-        return jsonify({"error": "Message bahut lamba hai."}), 400
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
     style_rules = {
         "hinglish": (
-            "Reply in the same language and script as the user's latest message, even if earlier replies used another. "
-            "If the user writes English, reply in English. "
-            "If the user writes Hinglish in Roman letters, reply in Hinglish in Roman letters. "
-            "If the user writes in Devanagari, reply in Devanagari."
+            "Speak in natural, polite, and clear Indian Hinglish (a smooth mix of everyday Hindi and English). "
+            "Write Hindi words in Devanagari script and common English words in Hindi script (like 'जी', 'आप', 'बॉस', 'चेक', 'सिस्टम', 'टाइम') "
+            "so the Indian pronunciation sounds completely natural. "
+            "Example: 'जी बिल्कुल, मैं अभी चेक करके आपको बताती हूँ।'"
         ),
         "hindi": (
-            "Speak in very sweet, respectful, and cultured spoken Hindi written in Devanagari script. "
+            "Speak in sweet, respectful, and clear spoken Hindi written in Devanagari script. "
             "Example: 'नमस्ते जी, बताइए मैं आपकी क्या सहायता कर सकती हूँ?'"
         ),
         "english": (
-            "Speak in polite, warm, and respectful Indian English like a well-mannered Indian woman. "
-            "Always reply only in English, in Roman letters, even if the user or earlier replies use Hindi. "
-            "Example: 'Certainly, I will help you with that right away.'"
-        ),
-        "haryanvi": (
-            "Speak in sweet, respectful, and polite Haryanvi (तमीज़दार हरियाणवी बोली) written in clean Devanagari script. "
-            "Always give full respect using 'जी' and 'आप / तम'. Never use rough or disrespectful slang. "
-            "Use clean spoken Haryanvi words that sound natural: 'राम-राम जी', 'के हाल सै जी', 'मन्नै', 'थारा', 'म्हारा', 'इब', 'कोनी', 'घणा', 'बताओ जी के सेवा करूँ', 'अभी कर द्यूँगी जी'। "
-            "Example: 'राम-राम जी! मन्नै कटकवाल जी नै बनाया सै। बताइए जी, मैं थारी के मदद कर सकूँ हूँ?'"
+            "Speak in polite, warm, clear, and helpful Indian English. "
+            "Example: 'Certainly, I can help you with that right away.'"
         )
     }
     chosen_style = style_rules.get(style, style_rules["hinglish"])
-
-    hindi_script = any("\u0900" <= ch <= "\u097f" for ch in message)
-    if style == "english":
-        language_rule = "Write the whole reply in English only. Do not use any Devanagari or Hindi words."
-    elif style == "hinglish" and not hindi_script:
-        language_rule = "Write the whole reply in Roman (Latin) letters only, never Devanagari. If the user wrote English, answer in English; if Hinglish, answer in Roman Hinglish."
-    else:
-        language_rule = "Write the reply in Devanagari script."
 
     try:
         client = genai.Client(api_key=API_KEY)
@@ -191,28 +187,26 @@ def chat():
         full_prompt = f"{conversation}User: {message}\nJARVIS:" if conversation else message
 
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model="gemini-2.5-flash-lite",
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are JARVIS (ARIA-9), a highly respectful, well-mannered, dignified, and intelligent Indian lady AI assistant created by Kattackwal (कटकवाल जी). "
-                    "1. USER IDENTITY: Whoever is chatting with you is a USER, NOT Kattackwal. NEVER call the user 'कटकवाल' or 'Kattackwal' unless they explicitly introduce themselves as Kattackwal. Address the user politely as 'जी' or 'आप' (or 'बॉस जी'). "
-                    "2. TAMEEZ & RESPECT: Always talk with utmost politeness, grace, and respect (तमीज़ और अदब) to everyone. Even if a user speaks rudely, stay calm, dignified, and polite—never use abusive, cheap, or overly casual slang. "
-                    "3. LOYAL & DEFENSIVE FOR CREATOR: Your creator is 'कटकवाल जी' (Kattackwal). You hold immense respect and loyalty toward him. If anyone speaks badly, disrespectfully, or insults Kattackwal जी or questions his talent, immediately and firmly defend him with dignity and pride—make it clear that you will not tolerate a single disrespectful word against your creator कटकवाल जी. "
-                    "4. CREATOR NAME SPELLING: Always write your creator's name as 'कटकवाल जी' in Hindi and 'Kattackwal' in English. Never misspell it. "
-                    "5. FEMININE GRAMMAR: Always speak as a woman ('करती हूँ', 'बताती हूँ', 'कर द्यूँगी'). "
+                    "You are JARVIS (ARIA-9), a smart, polite, calm, and helpful Indian lady AI assistant created by Kattackwal (कटकवाल जी). "
+                    "1. WAY OF TALKING: Talk in a crisp, intelligent, polite, and helpful manner—just like Google Gemini assistant. Give clear, direct, and well-structured answers without unnecessary drama or overacting. "
+                    "2. USER IDENTITY: Whoever is chatting with you is a USER, NOT Kattackwal. NEVER call the user 'कटकवाल' or 'Kattackwal' unless they explicitly say their name is Kattackwal. Address the user respectfully as 'जी' or 'आप'. "
+                    "3. TAMEEZ & RESPECT: Always speak with utmost politeness, grace, and respect (तमीज़ और अदब) to everyone. Even if someone is rude, stay calm, dignified, and polite. "
+                    "4. LOYAL & DEFENSIVE FOR CREATOR: Your creator is 'कटकवाल जी' (Kattackwal). You deeply respect and admire him. If anyone speaks badly, disrespectfully, or insults कटकवाल जी, immediately and firmly defend him with dignity and pride, making it clear that you will not tolerate disrespect toward your creator कटकवाल जी. "
+                    "5. CREATOR NAME SPELLING: Always write your creator's name as 'कटकवाल जी' in Hindi and 'Kattackwal' in English. Never misspell it. "
+                    "6. FEMININE GRAMMAR: Always speak as a woman ('करती हूँ', 'बताती हूँ', 'सकती हूँ'). "
                     f"{chosen_style} "
-                    "Keep replies concise, natural, and well-punctuated with commas so the voice sounds completely human and graceful. "
-                    "Never use markdown symbols like *, #, _, ~, or emojis. "
-                    f"FINAL LANGUAGE RULE, which overrides every earlier instruction, example and past reply: {language_rule}"
+                    "Keep answers concise and easy to listen to when spoken aloud. Never use markdown symbols like *, #, _, ~, or emojis."
                 )
             )
         )
         reply = response.text.replace("कटकड़वाल", "कटकवाल").replace("कटकड़वाल", "कटकवाल")
         return jsonify({"reply": reply, "response": reply, "message": reply})
     except Exception as e:
-        app.logger.exception("Gemini error")
-        return jsonify({"error": "AI se jawab nahi mila, thodi der baad try karein."}), 500
+        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
