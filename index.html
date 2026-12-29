@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S // Mark-90 Stark HUD</title>
+<title>J.A.R.V.I.S // MARK-X OMEGA CORE</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
@@ -15,18 +15,17 @@
   --blue: #0066ff;
   --gold: #ffae00;
   --pink: #ff0055;
+  --green: #00ff9d;
   --bg: #010308;
-  --panel: rgba(4, 14, 30, 0.82);
+  --panel: rgba(3, 12, 26, 0.8);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: var(--bg);
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.22), transparent 55%),
-    radial-gradient(circle at 15% 85%, rgba(0, 102, 255, 0.16), transparent 50%),
-    linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+    radial-gradient(circle at 50% 45%, rgba(0, 243, 255, 0.16), transparent 60%),
+    radial-gradient(circle at 10% 10%, rgba(0, 102, 255, 0.18), transparent 45%),
+    radial-gradient(circle at 90% 90%, rgba(255, 174, 0, 0.12), transparent 45%);
   color: #eafaff;
   font-family: 'Rajdhani', sans-serif;
   min-height: 100vh;
@@ -34,61 +33,81 @@ body {
 }
 #bgCanvas {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  z-index: -1; pointer-events: none;
+  z-index: -2; pointer-events: none;
 }
-body::after {
-  content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: repeating-linear-gradient(0deg, rgba(0, 243, 255, 0.018) 0px, rgba(0, 243, 255, 0.018) 1px, transparent 1px, transparent 3px);
+.hud-grid-overlay {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.scanline {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.7), transparent);
+  box-shadow: 0 0 18px var(--cyan);
+  animation: scanMove 6s linear infinite;
   pointer-events: none; z-index: 999;
 }
 header {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 14px 28px;
-  background: linear-gradient(180deg, rgba(0, 243, 255, 0.16), rgba(2, 6, 15, 0.92));
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(0, 243, 255, 0.5);
-  box-shadow: 0 5px 35px rgba(0, 243, 255, 0.22);
+  padding: 12px 26px;
+  background: linear-gradient(180deg, rgba(0, 243, 255, 0.14), rgba(1, 5, 14, 0.94));
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(0, 243, 255, 0.45);
+  box-shadow: 0 6px 40px rgba(0, 243, 255, 0.2);
   flex-wrap: wrap; gap: 10px;
 }
+.brand-box { display: flex; align-items: center; gap: 14px; }
+.reactor-badge {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid var(--cyan);
+  box-shadow: 0 0 20px var(--cyan), inset 0 0 12px var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; animation: spinSlow 10s linear infinite;
+}
+.reactor-badge::before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--cyan));
+  box-shadow: 0 0 15px #fff;
+}
 .brand-box h1 {
-  font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900;
-  letter-spacing: 9px; color: var(--cyan);
-  text-shadow: 0 0 22px rgba(0, 243, 255, 0.95), 0 0 45px rgba(0, 102, 255, 0.85);
+  font-family: 'Orbitron', sans-serif; font-size: 1.9rem; font-weight: 900;
+  letter-spacing: 8px; color: #fff;
+  text-shadow: 0 0 15px var(--cyan), 0 0 35px var(--blue);
 }
 .brand-box .sub {
-  font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 3px;
+  font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2.5px;
   color: var(--gold); margin-top: 2px;
 }
-.telemetry-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.telemetry-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tele-chip {
-  background: rgba(0, 243, 255, 0.09); border: 1px solid rgba(0, 243, 255, 0.45);
-  padding: 6px 14px; border-radius: 6px; font-family: 'Orbitron', sans-serif;
+  background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.4);
+  padding: 6px 12px; border-radius: 4px; font-family: 'Share Tech Mono', monospace;
   font-size: 11px; color: var(--cyan); display: flex; align-items: center; gap: 6px;
-  box-shadow: inset 0 0 12px rgba(0, 243, 255, 0.12);
 }
 .install-chip {
   background: linear-gradient(135deg, rgba(255, 174, 0, 0.25), rgba(0, 243, 255, 0.25));
   border: 1px solid var(--gold); color: #fff; cursor: pointer; transition: 0.25s;
-  box-shadow: 0 0 15px rgba(255, 174, 0, 0.35);
 }
 .install-chip:hover {
   background: linear-gradient(135deg, var(--gold), var(--cyan)); color: #01040a;
   box-shadow: 0 0 25px rgba(255, 174, 0, 0.85);
 }
 .dot-live {
-  width: 8px; height: 8px; border-radius: 50%; background: #00ff9d;
-  box-shadow: 0 0 12px #00ff9d; animation: pulse 1.2s infinite;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 12px var(--green); animation: pulse 1s infinite;
 }
 .cockpit {
-  max-width: 1400px; margin: auto; padding: 16px;
-  display: grid; grid-template-columns: 1fr 350px 280px; gap: 16px;
+  max-width: 1460px; margin: auto; padding: 14px;
+  display: grid; grid-template-columns: 1.08fr 370px 285px; gap: 14px;
 }
 .hud-box {
-  background: var(--panel); backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 243, 255, 0.4);
-  clip-path: polygon(0 14px, 14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px));
-  padding: 16px; position: relative;
-  box-shadow: inset 0 0 28px rgba(0, 243, 255, 0.08), 0 8px 30px rgba(0, 0, 0, 0.5);
+  background: var(--panel); backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 243, 255, 0.38);
+  clip-path: polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px));
+  padding: 15px; position: relative;
+  box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.08), 0 10px 35px rgba(0, 0, 0, 0.65);
 }
 .hud-title {
   font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2.5px;
@@ -96,113 +115,132 @@ header {
   border-bottom: 1px solid rgba(0, 243, 255, 0.28); padding-bottom: 6px;
 }
 .lady-stage {
-  position: relative; width: 100%; height: 365px;
-  border-radius: 12px; overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, rgba(0, 243, 255, 0.25), rgba(2, 8, 22, 0.96) 75%);
-  border: 1px solid rgba(0, 243, 255, 0.45);
-  box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.2);
+  position: relative; width: 100%; height: 375px;
+  border-radius: 10px; overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, rgba(0, 243, 255, 0.28), rgba(1, 6, 18, 0.98) 76%);
+  border: 1px solid rgba(0, 243, 255, 0.5);
+  box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.25);
   display: flex; align-items: center; justify-content: center;
 }
-.holo-ring-bg {
-  position: absolute; width: 255px; height: 255px; border-radius: 50%;
+.holo-ring-outer {
+  position: absolute; width: 290px; height: 290px; border-radius: 50%;
   border: 2px dashed rgba(0, 243, 255, 0.45);
-  animation: spinSlow 18s linear infinite;
-  pointer-events: none;
+  animation: spinSlow 20s linear infinite; pointer-events: none;
 }
-.holo-ring-bg::after {
-  content: ""; position: absolute; inset: 14px; border-radius: 50%;
-  border: 1px solid rgba(255, 174, 0, 0.4);
+.holo-ring-inner {
+  position: absolute; width: 230px; height: 230px; border-radius: 50%;
+  border: 1.5px dotted rgba(255, 174, 0, 0.65);
+  animation: spinRev 12s linear infinite; pointer-events: none;
+}
+.hud-reticle {
+  position: absolute; top: 10px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between;
+  font-family: 'Share Tech Mono', monospace; font-size: 10px;
+  color: rgba(0, 243, 255, 0.8); z-index: 4; pointer-events: none;
 }
 #avatarCanvas {
   width: 100%; height: 100%; object-fit: cover; z-index: 2;
-  filter: drop-shadow(0 0 18px rgba(0, 243, 255, 0.5));
+  filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.55));
 }
-.holo-base {
-  position: absolute; bottom: 0; left: 0; width: 100%; height: 36px;
-  background: linear-gradient(0deg, rgba(0, 243, 255, 0.42), transparent);
+.holo-emitter {
+  position: absolute; bottom: 0; left: 10%; width: 80%; height: 42px;
+  background: radial-gradient(ellipse at bottom, rgba(0, 243, 255, 0.65), transparent 72%);
   z-index: 3; pointer-events: none;
 }
 .core-status {
-  font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2.5px;
-  color: #00ff9d; text-shadow: 0 0 12px #00ff9d; margin-top: 10px; text-align: center;
+  font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 3px;
+  color: var(--green); text-shadow: 0 0 14px var(--green); margin-top: 10px; text-align: center;
 }
-.eq-bars { display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 26px; margin-top: 8px; }
-.eq-bar { width: 5px; height: 5px; background: linear-gradient(180deg, #00ff9d, var(--cyan), var(--blue)); border-radius: 3px; transition: height 0.06s ease; }
+.eq-bars { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 28px; margin-top: 8px; }
+.eq-bar { width: 4px; height: 5px; background: linear-gradient(180deg, var(--gold), var(--green), var(--cyan)); border-radius: 2px; transition: height 0.05s ease; }
 #chat {
   height: 58vh; min-height: 380px; overflow-y: auto; padding: 12px;
   display: flex; flex-direction: column; gap: 12px;
   scrollbar-width: thin; scrollbar-color: var(--cyan) transparent;
 }
 .msg {
-  padding: 13px 16px; border-radius: 12px; line-height: 1.5; font-size: 16px;
-  max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; animation: popIn 0.25s ease;
+  padding: 13px 16px; border-radius: 10px; line-height: 1.55; font-size: 16px;
+  max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere; animation: popIn 0.25s ease;
 }
 .user {
   align-self: flex-end;
-  background: linear-gradient(135deg, rgba(0, 102, 255, 0.45), rgba(0, 243, 255, 0.22));
+  background: linear-gradient(135deg, rgba(0, 102, 255, 0.48), rgba(0, 243, 255, 0.22));
   border-right: 3px solid #38b6ff;
 }
 .bot {
   align-self: flex-start;
-  background: linear-gradient(135deg, rgba(0, 243, 255, 0.18), rgba(0, 50, 120, 0.16));
+  background: linear-gradient(135deg, rgba(0, 243, 255, 0.18), rgba(0, 45, 110, 0.18));
   border-left: 3px solid var(--cyan);
 }
-.controls { display: flex; gap: 8px; margin-top: 12px; }
+.quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.q-chip {
+  background: rgba(0, 243, 255, 0.07); border: 1px solid rgba(0, 243, 255, 0.32);
+  color: #aef6ff; padding: 5px 10px; border-radius: 20px; font-size: 11px;
+  font-family: 'Share Tech Mono', monospace; cursor: pointer; transition: 0.2s;
+}
+.q-chip:hover { background: var(--cyan); color: #01040a; box-shadow: 0 0 14px var(--cyan); }
+.controls { display: flex; gap: 8px; margin-top: 10px; }
 input, textarea, select {
-  width: 100%; padding: 12px 14px; border-radius: 8px;
-  border: 1px solid rgba(0, 243, 255, 0.38); background: rgba(2, 8, 20, 0.92);
+  width: 100%; padding: 12px 14px; border-radius: 6px;
+  border: 1px solid rgba(0, 243, 255, 0.38); background: rgba(1, 7, 18, 0.94);
   color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 15px; outline: none;
 }
-input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 243, 255, 0.35); }
+input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 18px rgba(0, 243, 255, 0.35); }
 .controls input { flex: 1; }
 button {
-  border: 0; border-radius: 8px; padding: 12px 16px;
+  border: 0; border-radius: 6px; padding: 12px 16px;
   background: linear-gradient(135deg, #00f3ff, #0077ff); color: #01040a;
   font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 800;
   letter-spacing: 1px; cursor: pointer; transition: 0.2s;
 }
-button:hover { transform: translateY(-2px); box-shadow: 0 0 24px rgba(0, 243, 255, 0.8); }
-button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: #fff; box-shadow: 0 0 25px #ff0055; }
+button:hover { transform: translateY(-2px); box-shadow: 0 0 24px rgba(0, 243, 255, 0.85); }
+button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: #fff; box-shadow: 0 0 28px #ff0055; }
 .ghost {
   background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.38);
   color: var(--cyan); padding: 7px 11px; font-size: 10px;
 }
-.bottom-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+.bottom-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
 .note-item {
-  background: rgba(0, 243, 255, 0.06); border: 1px solid rgba(0, 243, 255, 0.2);
-  padding: 9px 12px; border-radius: 8px; margin-top: 8px;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px;
+  background: rgba(0, 243, 255, 0.06); border: 1px solid rgba(0, 243, 255, 0.22);
+  padding: 8px 11px; border-radius: 6px; margin-top: 7px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px;
 }
 .note-item button { padding: 4px 9px; }
 .full { width: 100%; margin-top: 8px; }
-.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
 .mini-stat {
   background: rgba(0, 243, 255, 0.07); border: 1px solid rgba(0, 243, 255, 0.25);
-  border-radius: 8px; padding: 7px; text-align: center;
+  border-radius: 6px; padding: 6px; text-align: center;
 }
-.mini-stat span { display: block; font-size: 10px; color: #7ce8ff; font-family: 'Orbitron'; }
-.mini-stat strong { font-size: 14px; color: var(--cyan); font-family: 'Orbitron'; }
+.mini-stat span { display: block; font-size: 9px; color: #7ce8ff; font-family: 'Orbitron'; }
+.mini-stat strong { font-size: 12px; color: var(--cyan); font-family: 'Share Tech Mono', monospace; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes scanMove { 0% { top: 0%; } 100% { top: 100%; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@media(max-width: 980px) {
-  .cockpit { grid-template-columns: 1fr; padding: 10px; }
-  header { justify-content: center; text-align: center; }
-  .lady-stage { height: 320px; }
-  #chat { height: 44vh; }
+@media(max-width: 1050px) {
+.cockpit { grid-template-columns: 1fr; padding: 10px; }
+header { justify-content: center; text-align: center; }
+.lady-stage { height: 330px; }
+#chat { height: 44vh; }
 }
-</style>
-</head>
-<body>
+  <body>
 <canvas id="bgCanvas"></canvas>
+<div class="hud-grid-overlay"></div>
+<div class="scanline"></div>
 <header>
   <div class="brand-box">
-    <h1>J.A.R.V.I.S</h1>
-    <div class="sub">MARK-90 HOLOGRAPHIC AI // CREATED BY KATTACKWAL</div>
+    <div class="reactor-badge"></div>
+    <div>
+      <h1>J.A.R.V.I.S</h1>
+      <div class="sub">MARK-X OMEGA NEURAL OS // ARCHITECT: KATTACKWAL</div>
+    </div>
   </div>
   <div class="telemetry-bar">
     <button class="tele-chip install-chip" id="installAppBtn" type="button">📲 INSTALL APP</button>
-    <div class="tele-chip"><div class="dot-live"></div>ONLINE</div>
+    <div class="tele-chip"><div class="dot-live"></div>NEURAL SYNC</div>
+    <div class="tele-chip" id="netChip">LATENCY: 18ms</div>
     <div class="tele-chip" id="batteryChip">PWR: 100%</div>
     <div class="tele-chip" id="clock">00:00:00</div>
   </div>
@@ -210,46 +248,55 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 <div class="cockpit">
   <div class="hud-box" style="display:flex; flex-direction:column; justify-content:space-between;">
     <div>
-      <div class="hud-title"><span>AI CONVERSATION</span><span id="connection">READY</span></div>
+      <div class="hud-title"><span>NEURAL DIALOGUE TERMINAL</span><span id="connection">READY</span></div>
       <div id="chat">
         <div class="msg bot">नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?</div>
       </div>
     </div>
     <div>
+      <div class="quick-chips">
+        <span class="q-chip" onclick="quickAsk('तुम्हें किसने बनाया है?')">⚡ CREATOR INFO</span>
+        <span class="q-chip" onclick="quickAsk('आज का समय और तारीख बताओ')">🕒 TIME & DATE</span>
+        <span class="q-chip" onclick="quickAsk('मुझे एक मोटिवेशनल विचार सुनाओ')">🔥 MOTIVATION</span>
+        <span class="q-chip" onclick="quickAsk('सिस्टम स्टेटस रिपोर्ट दो')">🛡️ SYSTEM DIAGNOSTICS</span>
+      </div>
       <div class="controls">
         <input id="message" placeholder="JARVIS से कुछ भी पूछिए जी..." autocomplete="off">
         <button id="micBtn" type="button">🎤</button>
         <button id="sendBtn" type="button">SEND</button>
       </div>
       <div class="bottom-bar">
-        <span id="status" style="font-family:'Orbitron'; font-size:11px; color:var(--cyan);">SYSTEM READY</span>
-        <button class="ghost" type="button" id="clearBtn">CLEAR CHAT</button>
+        <span id="status" style="font-family:'Share Tech Mono', monospace; font-size:12px; color:var(--cyan);">SYSTEM READY // AWAITING COMMAND</span>
+        <button class="ghost" type="button" id="clearBtn">PURGE LOGS</button>
       </div>
     </div>
   </div>
   <div style="display:flex; flex-direction:column; gap:14px;">
     <div class="hud-box">
       <div class="hud-title">
-        <span>ARIA-9 HOLOGRAM</span>
-        <button class="ghost" type="button" id="changeAvatarBtn" style="padding:3px 8px; font-size:9px;">📸 PHOTO</button>
+        <span>ARIA-9 HOLOGRAPHIC ENTITY</span>
+        <button class="ghost" type="button" id="changeAvatarBtn" style="padding:3px 8px; font-size:9px;">📸 CUSTOM PHOTO</button>
         <input type="file" id="avatarUpload" accept="image/*" style="display:none;">
       </div>
       <div class="lady-stage">
-        <div class="holo-ring-bg"></div>
-        <canvas id="avatarCanvas" width="350" height="420"></canvas>
-        <div class="holo-base"></div>
+        <div class="hud-reticle"><span>FACE-ID: VERIFIED</span><span>SYNC: 99.8%</span></div>
+        <div class="holo-ring-outer"></div>
+        <div class="holo-ring-inner"></div>
+        <canvas id="avatarCanvas" width="370" height="430"></canvas>
+        <div class="holo-emitter"></div>
       </div>
       <div class="core-status" id="orbState">STANDBY MODE</div>
       <div class="eq-bars" id="eqBars"></div>
       <div class="stat-grid">
         <div class="mini-stat"><span>DATE</span><strong id="dateShort">--/--</strong></div>
-        <div class="mini-stat"><span>LIP-SYNC</span><strong style="color:#00ff9d;">ACTIVE</strong></div>
+        <div class="mini-stat"><span>LIP-SYNC</span><strong style="color:var(--green);">REALTIME</strong></div>
+        <div class="mini-stat"><span>SHIELD</span><strong style="color:var(--gold);">ACTIVE</strong></div>
       </div>
     </div>
     <div class="hud-box">
-      <div class="hud-title"><span>VOICE & LANGUAGE</span><span>GEMINI HD</span></div>
+      <div class="hud-title"><span>VOICE SYNTHESIS MATRIX</span><span>GEMINI HD</span></div>
       <select id="voiceSelect">
-        <option value="aria">ARIA-9 // Gemini Lady Voice</option>
+        <option value="aria">ARIA-9 // Gemini Native Female</option>
       </select>
       <select id="styleSelect" style="margin-top:8px;">
         <option value="hinglish">Hinglish (Respectful Indian)</option>
@@ -264,20 +311,20 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
   </div>
   <div style="display:flex; flex-direction:column; gap:14px;">
     <div class="hud-box">
-      <div class="hud-title"><span>PERSONAL NOTES</span></div>
-      <textarea id="noteInput" rows="4" placeholder="Write your notes..."></textarea>
-      <button class="full" type="button" id="saveNoteBtn">SAVE NOTE</button>
+      <div class="hud-title"><span>ENCRYPTED NOTES</span></div>
+      <textarea id="noteInput" rows="4" placeholder="Write secure notes..."></textarea>
+      <button class="full" type="button" id="saveNoteBtn">SAVE DATA</button>
       <div id="notes"></div>
     </div>
     <div class="hud-box">
-      <div class="hud-title"><span>TO-DO LIST</span></div>
-      <input id="taskInput" placeholder="Enter a task...">
-      <button class="full" type="button" id="addTaskBtn">ADD TASK</button>
+      <div class="hud-title"><span>MISSION PROTOCOLS</span></div>
+      <input id="taskInput" placeholder="Enter mission objective...">
+      <button class="full" type="button" id="addTaskBtn">ADD MISSION</button>
       <div id="tasks"></div>
     </div>
   </div>
 </div>
-<script>
+  <script>
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function() {});
 }
@@ -311,9 +358,13 @@ let audioCtx = null;
 let analyser = null;
 let dataArray = null;
 const welcomeMsg = "नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?";
+function quickAsk(q) {
+  input.value = q;
+  sendMessage();
+}
 const eqContainer = document.getElementById("eqBars");
-const bars = [];
-for (let i = 0; i < 18; i++) {
+const bars = new Array();
+for (let i = 0; i < 24; i++) {
   const b = document.createElement("div");
   b.className = "eq-bar";
   eqContainer.appendChild(b);
@@ -327,25 +378,40 @@ function resizeBg() {
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);
-const stars = [];
-for (let i = 0; i < 95; i++) {
-  stars.push({
+const nodes = new Array();
+for (let i = 0; i < 65; i++) {
+  nodes.push({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
-    r: Math.random() * 1.6 + 0.4,
-    dy: Math.random() * 0.45 + 0.1
+    vx: (Math.random() - 0.5) * 0.45,
+    vy: (Math.random() - 0.5) * 0.45
   });
 }
 function animBg() {
   bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-  bgCtx.fillStyle = "rgba(0, 243, 255, 0.55)";
-  stars.forEach(function(s) {
-    s.y -= s.dy;
-    if (s.y < 0) s.y = bgCanvas.height;
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes.at(i);
+    a.x += a.vx;
+    a.y += a.vy;
+    if (a.x < 0 || a.x > bgCanvas.width) a.vx *= -1;
+    if (a.y < 0 || a.y > bgCanvas.height) a.vy *= -1;
+    bgCtx.fillStyle = "rgba(0, 243, 255, 0.7)";
     bgCtx.beginPath();
-    bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    bgCtx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
     bgCtx.fill();
-  });
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes.at(j);
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 130) {
+        bgCtx.strokeStyle = "rgba(0, 243, 255, " + (0.18 * (1 - dist / 130)) + ")";
+        bgCtx.lineWidth = 0.8;
+        bgCtx.beginPath();
+        bgCtx.moveTo(a.x, a.y);
+        bgCtx.lineTo(b.x, b.y);
+        bgCtx.stroke();
+      }
+    }
+  }
   requestAnimationFrame(animBg);
 }
 animBg();
@@ -364,7 +430,7 @@ document.getElementById("changeAvatarBtn").onclick = function() {
   document.getElementById("avatarUpload").click();
 };
 document.getElementById("avatarUpload").onchange = function(e) {
-  const file = e.target.files[0];
+  const file = e.target.files.item(0);
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(ev) {
@@ -384,26 +450,26 @@ function drawIndianLady() {
   if (isSpeaking && analyser && dataArray) {
     analyser.getByteFrequencyData(dataArray);
     let sum = 0;
-    for (let i = 2; i < 24; i++) sum += dataArray[i];
+    for (let i = 2; i < 24; i++) sum += dataArray.at(i);
     const avg = sum / 22;
-    const targetOpen = Math.min(1, Math.max(0, (avg - 18) / 95));
-    mouthOpen += (targetOpen - mouthOpen) * 0.45;
+    const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 90));
+    mouthOpen += (targetOpen - mouthOpen) * 0.48;
   } else if (isSpeaking) {
-    const t = Date.now() * 0.022;
-    mouthOpen = Math.abs(Math.sin(t) * Math.cos(t * 0.65)) * 0.85;
+    const t = Date.now() * 0.024;
+    mouthOpen = Math.abs(Math.sin(t) * Math.cos(t * 0.65)) * 0.88;
   } else {
     mouthOpen += (0 - mouthOpen) * 0.3;
   }
   bars.forEach(function(b, idx) {
     if (isSpeaking) {
-      const wave = Math.sin(Date.now() * 0.02 + idx) * 6;
-      b.style.height = Math.max(5, Math.min(26, 6 + mouthOpen * 22 + wave)) + "px";
+      const wave = Math.sin(Date.now() * 0.022 + idx * 0.7) * 6;
+      b.style.height = Math.max(5, Math.min(28, 6 + mouthOpen * 22 + wave)) + "px";
     } else {
       b.style.height = "5px";
     }
   });
   const breath = Math.sin(Date.now() * 0.0025) * 3;
-  const sway = Math.sin(Date.now() * 0.0015) * 2;
+  const sway = Math.sin(Date.now() * 0.0015) * 2.5;
   if (Date.now() > nextBlink) {
     blinkProgress += 0.22;
     if (blinkProgress >= Math.PI) {
@@ -429,41 +495,48 @@ function drawIndianLady() {
     requestAnimationFrame(drawIndianLady);
     return;
   }
-  const hairGrad = avCtx.createLinearGradient(0, 35, 0, 360);
-  hairGrad.addColorStop(0, "#0b0d14");
-  hairGrad.addColorStop(0.5, "#161b29");
-  hairGrad.addColorStop(1, "#07090f");
+  const hairGrad = avCtx.createLinearGradient(0, 35, 0, 370);
+  hairGrad.addColorStop(0, "#090b12");
+  hairGrad.addColorStop(0.5, "#151a28");
+  hairGrad.addColorStop(1, "#06080e");
   avCtx.fillStyle = hairGrad;
   avCtx.beginPath();
-  avCtx.moveTo(-68, 115);
-  avCtx.bezierCurveTo(-88, 190, -82, 290, -64, 375);
-  avCtx.lineTo(64, 375);
-  avCtx.bezierCurveTo(82, 290, 88, 190, 68, 115);
+  avCtx.moveTo(-70, 115);
+  avCtx.bezierCurveTo(-92, 195, -85, 295, -66, 385);
+  avCtx.lineTo(66, 385);
+  avCtx.bezierCurveTo(85, 295, 92, 195, 70, 115);
   avCtx.closePath();
   avCtx.fill();
-  const suitGrad = avCtx.createLinearGradient(-90, 210, 90, 420);
+  const suitGrad = avCtx.createLinearGradient(-95, 210, 95, 430);
   suitGrad.addColorStop(0, "#071d36");
   suitGrad.addColorStop(0.5, "#0d3b66");
-  suitGrad.addColorStop(1, "#041224");
+  suitGrad.addColorStop(1, "#030f1f");
   avCtx.fillStyle = suitGrad;
   avCtx.beginPath();
   avCtx.moveTo(-36, 212);
-  avCtx.quadraticCurveTo(-92, 232, -108, 420);
-  avCtx.lineTo(108, 420);
-  avCtx.quadraticCurveTo(92, 232, 36, 212);
+  avCtx.quadraticCurveTo(-96, 232, -112, 430);
+  avCtx.lineTo(112, 430);
+  avCtx.quadraticCurveTo(96, 232, 36, 212);
   avCtx.closePath();
   avCtx.fill();
   avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 2.5;
+  avCtx.lineWidth = 2.6;
   avCtx.beginPath();
   avCtx.moveTo(-48, 222);
-  avCtx.quadraticCurveTo(0, 310, 85, 415);
+  avCtx.quadraticCurveTo(0, 315, 88, 425);
   avCtx.stroke();
   avCtx.strokeStyle = "#ffae00";
   avCtx.lineWidth = 1.6;
   avCtx.beginPath();
   avCtx.moveTo(-54, 226);
-  avCtx.quadraticCurveTo(-6, 316, 78, 418);
+  avCtx.quadraticCurveTo(-6, 321, 80, 428);
+  avCtx.stroke();
+  avCtx.fillStyle = "rgba(0, 243, 255, 0.25)";
+  avCtx.beginPath();
+  avCtx.arc(0, 285, 14, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.lineWidth = 1.8;
   avCtx.stroke();
   const skinGrad = avCtx.createLinearGradient(0, 60, 0, 235);
   skinGrad.addColorStop(0, "#f5c29b");
@@ -515,7 +588,7 @@ function drawIndianLady() {
   avCtx.moveTo(34, 105);
   avCtx.quadraticCurveTo(21, 99 - mouthOpen * 2, 10, 105);
   avCtx.stroke();
-  [-22, 22].forEach(function(ex) {
+  new Array(-22, 22).forEach(function(ex) {
     avCtx.save();
     avCtx.translate(ex, 116);
     const openH = Math.max(0.5, 6.2 * (1 - eyeLidClose));
@@ -638,7 +711,7 @@ function saveHistory() {
 function loadHistory() {
   try {
     const raw = localStorage.getItem("jarvis_history");
-    const saved = raw ? JSON.parse(raw) : [];
+    const saved = raw ? JSON.parse(raw) : new Array();
     if (saved && saved.length > 0) {
       chat.innerHTML = "";
       saved.forEach(function(m) { addMessage(m.text, m.type); });
@@ -732,6 +805,7 @@ async function sendMessage() {
   greeted = true;
   stopAudio();
   input.value = "";
+  const t0 = performance.now();
   const pastHistory = getHistoryArray();
   addMessage(message, "user");
   const waiting = addMessage("JARVIS is thinking...", "bot");
@@ -754,6 +828,8 @@ async function sendMessage() {
       throw new Error("Server abhi start ho raha hai, 30 second baad try karein.");
     }
     if (!response.ok) throw new Error(data.error || "Server error");
+    const lat = Math.round(performance.now() - t0);
+    document.getElementById("netChip").textContent = "LATENCY: " + lat + "ms";
     const reply = data.reply || "No response received.";
     waiting.textContent = reply;
     document.getElementById("connection").textContent = "SYNCED";
@@ -779,36 +855,36 @@ document.getElementById("voiceToggle").onclick = function() {
 };
 document.getElementById("stopVoiceBtn").onclick = stopAudio;
 document.getElementById("clearBtn").onclick = function() {
-if (!confirm("Clear all chat history?")) return;
-stopAudio();
-chat.innerHTML = "";
-localStorage.removeItem("jarvis_history");
-addMessage(welcomeMsg, "bot");
-speak(welcomeMsg);
-saveHistory();
+  if (!confirm("Clear all chat history?")) return;
+  stopAudio();
+  chat.innerHTML = "";
+  localStorage.removeItem("jarvis_history");
+  addMessage(welcomeMsg, "bot");
+  speak(welcomeMsg);
+  saveHistory();
 };
 document.getElementById("micBtn").onclick = function() {
-greeted = true;
-stopAudio();
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SpeechRecognition) {
-alert("Voice input is not supported. Please use Chrome.");
-return;
-}
-const recognition = new SpeechRecognition();
-recognition.lang = "hi-IN";
-recognition.interimResults = false;
-const micBtn = document.getElementById("micBtn");
-recognition.onstart = function() {
-statusText.textContent = "LISTENING...";
-orbState.textContent = "LISTENING...";
-micBtn.classList.add("mic-live");
-};
-recognition.onresult = function(event) {
-micBtn.classList.remove("mic-live");
-const firstResult = event.results[0];
-input.value = firstResult[0].transcript;
-statusText.textContent = "VOICE RECEIVED";
+  greeted = true;
+  stopAudio();
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported. Please use Chrome.");
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  const micBtn = document.getElementById("micBtn");
+  recognition.onstart = function() {
+    statusText.textContent = "LISTENING...";
+    orbState.textContent = "LISTENING...";
+    micBtn.classList.add("mic-live");
+  };
+  recognition.onresult = function(event) {
+    micBtn.classList.remove("mic-live");
+    const firstResult = event.results.item(0);
+    input.value = firstResult.item(0).transcript;
+    statusText.textContent = "VOICE RECEIVED";
 sendMessage();
 };
 recognition.onerror = function() {
@@ -827,7 +903,7 @@ recognition.start();
 };
 function renderNotes() {
 const raw = localStorage.getItem("jarvis_notes");
-const notes = raw ? JSON.parse(raw) : [];
+const notes = raw ? JSON.parse(raw) : new Array();
 const box = document.getElementById("notes");
 box.innerHTML = "";
 notes.forEach(function(note, index) {
@@ -851,7 +927,7 @@ const noteInput = document.getElementById("noteInput");
 const value = noteInput.value.trim();
 if (!value) return;
 const raw = localStorage.getItem("jarvis_notes");
-const notes = raw ? JSON.parse(raw) : [];
+const notes = raw ? JSON.parse(raw) : new Array();
 notes.push(value);
 localStorage.setItem("jarvis_notes", JSON.stringify(notes));
 noteInput.value = "";
@@ -859,7 +935,7 @@ renderNotes();
 };
 function renderTasks() {
 const raw = localStorage.getItem("jarvis_tasks");
-const tasks = raw ? JSON.parse(raw) : [];
+const tasks = raw ? JSON.parse(raw) : new Array();
 const box = document.getElementById("tasks");
 box.innerHTML = "";
 tasks.forEach(function(task, index) {
@@ -883,7 +959,7 @@ const taskInput = document.getElementById("taskInput");
 const value = taskInput.value.trim();
 if (!value) return;
 const raw = localStorage.getItem("jarvis_tasks");
-const tasks = raw ? JSON.parse(raw) : [];
+const tasks = raw ? JSON.parse(raw) : new Array();
 tasks.push(value);
 localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
 taskInput.value = "";
@@ -892,6 +968,6 @@ renderTasks();
 loadHistory();
 renderNotes();
 renderTasks();
-  </script>
+    </script>
 </body>
 </html>
