@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S // MARK-X OMEGA CORE</title>
+<title>J.A.R.V.I.S // ARIA-X CYBERNETIC CORE</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
@@ -17,7 +17,7 @@
   --pink: #ff0055;
   --green: #00ff9d;
   --bg: #010308;
-  --panel: rgba(3, 12, 26, 0.82);
+  --panel: rgba(3, 11, 24, 0.84);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -41,13 +41,6 @@ body {
     linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
   background-size: 32px 32px;
-}
-.scanline {
-  position: fixed; top: 0; left: 0; width: 100%; height: 3px;
-  background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.7), transparent);
-  box-shadow: 0 0 18px var(--cyan);
-  animation: scanMove 6s linear infinite;
-  pointer-events: none; z-index: 999;
 }
 header {
   display: flex; justify-content: space-between; align-items: center;
@@ -100,7 +93,7 @@ header {
 }
 .cockpit {
   max-width: 1460px; margin: auto; padding: 14px;
-  display: grid; grid-template-columns: 1.08fr 370px 285px; gap: 14px;
+  display: grid; grid-template-columns: 1.08fr 375px 285px; gap: 14px;
 }
 .hud-box {
   background: var(--panel); backdrop-filter: blur(24px);
@@ -115,20 +108,20 @@ header {
   border-bottom: 1px solid rgba(0, 243, 255, 0.28); padding-bottom: 6px;
 }
 .lady-stage {
-  position: relative; width: 100%; height: 375px;
+  position: relative; width: 100%; height: 385px;
   border-radius: 10px; overflow: hidden;
-  background: radial-gradient(circle at 50% 38%, rgba(0, 243, 255, 0.28), rgba(1, 6, 18, 0.98) 76%);
+  background: radial-gradient(circle at 50% 42%, rgba(0, 243, 255, 0.26), rgba(1, 5, 16, 0.98) 76%);
   border: 1px solid rgba(0, 243, 255, 0.5);
   box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.25);
   display: flex; align-items: center; justify-content: center;
 }
 .holo-ring-outer {
-  position: absolute; width: 290px; height: 290px; border-radius: 50%;
+  position: absolute; width: 300px; height: 300px; border-radius: 50%;
   border: 2px dashed rgba(0, 243, 255, 0.45);
   animation: spinSlow 20s linear infinite; pointer-events: none;
 }
 .holo-ring-inner {
-  position: absolute; width: 230px; height: 230px; border-radius: 50%;
+  position: absolute; width: 240px; height: 240px; border-radius: 50%;
   border: 1.5px dotted rgba(255, 174, 0, 0.65);
   animation: spinRev 12s linear infinite; pointer-events: none;
 }
@@ -136,11 +129,11 @@ header {
   position: absolute; top: 10px; left: 10px; right: 10px;
   display: flex; justify-content: space-between;
   font-family: 'Share Tech Mono', monospace; font-size: 10px;
-  color: rgba(0, 243, 255, 0.8); z-index: 4; pointer-events: none;
+  color: rgba(0, 243, 255, 0.85); z-index: 4; pointer-events: none;
 }
 #avatarCanvas {
   width: 100%; height: 100%; object-fit: cover; z-index: 2;
-  filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.55));
+  filter: drop-shadow(0 0 24px rgba(0, 243, 255, 0.6));
 }
 .holo-emitter {
   position: absolute; bottom: 0; left: 10%; width: 80%; height: 42px;
@@ -217,12 +210,11 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-@keyframes scanMove { 0% { top: 0%; } 100% { top: 100%; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media(max-width: 1050px) {
   .cockpit { grid-template-columns: 1fr; padding: 10px; }
   header { justify-content: center; text-align: center; }
-  .lady-stage { height: 330px; }
+  .lady-stage { height: 340px; }
   #chat { height: 44vh; }
 }
 </style>
@@ -230,19 +222,18 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 <body>
 <canvas id="bgCanvas"></canvas>
 <div class="hud-grid-overlay"></div>
-<div class="scanline"></div>
 <header>
   <div class="brand-box">
     <div class="reactor-badge"></div>
     <div>
       <h1>J.A.R.V.I.S</h1>
-      <div class="sub">MARK-X OMEGA NEURAL OS // ARCHITECT: KATTACKWAL</div>
+      <div class="sub">ARIA-X CYBERNETIC OS // ARCHITECT: KATTACKWAL</div>
     </div>
   </div>
   <div class="telemetry-bar">
     <button class="tele-chip install-chip" id="installAppBtn" type="button">📲 INSTALL APP</button>
     <div class="tele-chip"><div class="dot-live"></div>NEURAL SYNC</div>
-    <div class="tele-chip" id="netChip">LATENCY: 18ms</div>
+    <div class="tele-chip" id="netChip">LATENCY: 16ms</div>
     <div class="tele-chip" id="batteryChip">PWR: 100%</div>
     <div class="tele-chip" id="clock">00:00:00</div>
   </div>
@@ -252,18 +243,18 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     <div>
       <div class="hud-title"><span>NEURAL DIALOGUE TERMINAL</span><span id="connection">READY</span></div>
       <div id="chat">
-        <div class="msg bot">नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?</div>
+        <div class="msg bot">Namaste ji! Mujhe Kattackwal ji ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?</div>
       </div>
     </div>
     <div>
       <div class="quick-chips">
-        <span class="q-chip" onclick="quickAsk('तुम्हें किसने बनाया है?')">⚡ CREATOR INFO</span>
-        <span class="q-chip" onclick="quickAsk('आज का समय और तारीख बताओ')">🕒 TIME & DATE</span>
-        <span class="q-chip" onclick="quickAsk('मुझे एक मोटिवेशनल विचार सुनाओ')">🔥 MOTIVATION</span>
-        <span class="q-chip" onclick="quickAsk('सिस्टम स्टेटस रिपोर्ट दो')">🛡️ SYSTEM DIAGNOSTICS</span>
+        <span class="q-chip" onclick="quickAsk('Who created you?')">⚡ CREATOR INFO</span>
+        <span class="q-chip" onclick="quickAsk('Tell me current time and date')">🕒 TIME & DATE</span>
+        <span class="q-chip" onclick="quickAsk('Give me a powerful motivation quote')">🔥 MOTIVATION</span>
+        <span class="q-chip" onclick="quickAsk('Give full system diagnostics report')">🛡️ SYSTEM DIAGNOSTICS</span>
       </div>
       <div class="controls">
-        <input id="message" placeholder="JARVIS से कुछ भी पूछिए जी..." autocomplete="off">
+        <input id="message" placeholder="JARVIS se kuch bhi puchiye ji..." autocomplete="off">
         <button id="micBtn" type="button">🎤</button>
         <button id="sendBtn" type="button">SEND</button>
       </div>
@@ -276,34 +267,34 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
   <div style="display:flex; flex-direction:column; gap:14px;">
     <div class="hud-box">
       <div class="hud-title">
-        <span>ARIA-9 HOLOGRAPHIC ENTITY</span>
+        <span>ARIA-X FEMALE ANDROID</span>
         <button class="ghost" type="button" id="changeAvatarBtn" style="padding:3px 8px; font-size:9px;">📸 CUSTOM PHOTO</button>
         <input type="file" id="avatarUpload" accept="image/*" style="display:none;">
       </div>
       <div class="lady-stage">
-        <div class="hud-reticle"><span>FACE-ID: VERIFIED</span><span>SYNC: 99.8%</span></div>
+        <div class="hud-reticle"><span>CHASSIS: TITANIUM-X</span><span>SYNC: 99.9%</span></div>
         <div class="holo-ring-outer"></div>
         <div class="holo-ring-inner"></div>
-        <canvas id="avatarCanvas" width="370" height="430"></canvas>
+        <canvas id="avatarCanvas" width="375" height="440"></canvas>
         <div class="holo-emitter"></div>
       </div>
       <div class="core-status" id="orbState">STANDBY MODE</div>
       <div class="eq-bars" id="eqBars"></div>
       <div class="stat-grid">
         <div class="mini-stat"><span>DATE</span><strong id="dateShort">--/--</strong></div>
-        <div class="mini-stat"><span>LIP-SYNC</span><strong style="color:var(--green);">REALTIME</strong></div>
-        <div class="mini-stat"><span>SHIELD</span><strong style="color:var(--gold);">ACTIVE</strong></div>
+        <div class="mini-stat"><span>VOCAL-SYNC</span><strong style="color:var(--green);">REALTIME</strong></div>
+        <div class="mini-stat"><span>ARMOR</span><strong style="color:var(--gold);">ACTIVE</strong></div>
       </div>
     </div>
     <div class="hud-box">
-      <div class="hud-title"><span>VOICE SYNTHESIS MATRIX</span><span>GEMINI HD</span></div>
+      <div class="hud-title"><span>LANGUAGE & VOICE MATRIX</span><span>GEMINI HD</span></div>
       <select id="voiceSelect">
-        <option value="aria">ARIA-9 // Gemini Native Female</option>
+        <option value="aria">ARIA-X // Cybernetic Female</option>
       </select>
       <select id="styleSelect" style="margin-top:8px;">
-        <option value="hinglish">Hinglish (Respectful Indian)</option>
-        <option value="hindi">Hindi (Shuddh & Polite)</option>
-        <option value="english">English (Indian Accent)</option>
+        <option value="hinglish">Hinglish (Mix Hindi + English)</option>
+        <option value="hindi">Hindi (Shuddh Hindi)</option>
+        <option value="english">English (100% Pure English)</option>
       </select>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="ghost" style="flex:1;" type="button" id="voiceToggle">VOICE: ON</button>
@@ -359,7 +350,7 @@ let mouthOpen = 0;
 let audioCtx = null;
 let analyser = null;
 let dataArray = null;
-const welcomeMsg = "नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?";
+const welcomeMsg = "Namaste ji! Mujhe Kattackwal ji ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
 function quickAsk(q) {
   input.value = q;
   sendMessage();
@@ -420,8 +411,6 @@ animBg();
 const avCanvas = document.getElementById("avatarCanvas");
 const avCtx = avCanvas.getContext("2d");
 let customPhoto = null;
-let blinkProgress = 0;
-let nextBlink = Date.now() + 2500;
 const savedAvatar = localStorage.getItem("jarvis_custom_avatar");
 if (savedAvatar) {
   const img = new Image();
@@ -445,7 +434,7 @@ document.getElementById("avatarUpload").onchange = function(e) {
   };
   reader.readAsDataURL(file);
 };
-function drawIndianLady() {
+function drawCyberLadyRobot() {
   const w = avCanvas.width;
   const h = avCanvas.height;
   avCtx.clearRect(0, 0, w, h);
@@ -454,10 +443,10 @@ function drawIndianLady() {
     let sum = 0;
     for (let i = 2; i < 24; i++) sum += dataArray.at(i);
     const avg = sum / 22;
-    const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 90));
-    mouthOpen += (targetOpen - mouthOpen) * 0.48;
+    const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 88));
+    mouthOpen += (targetOpen - mouthOpen) * 0.5;
   } else if (isSpeaking) {
-    const t = Date.now() * 0.024;
+    const t = Date.now() * 0.025;
     mouthOpen = Math.abs(Math.sin(t) * Math.cos(t * 0.65)) * 0.88;
   } else {
     mouthOpen += (0 - mouthOpen) * 0.3;
@@ -470,210 +459,187 @@ function drawIndianLady() {
       b.style.height = "5px";
     }
   });
-  const breath = Math.sin(Date.now() * 0.0025) * 3;
-  const sway = Math.sin(Date.now() * 0.0015) * 2.5;
-  if (Date.now() > nextBlink) {
-    blinkProgress += 0.22;
-    if (blinkProgress >= Math.PI) {
-      blinkProgress = 0;
-      nextBlink = Date.now() + 2600 + Math.random() * 2500;
-    }
-  }
-  const eyeLidClose = Math.sin(blinkProgress);
+  const hoverY = Math.sin(Date.now() * 0.0025) * 4;
+  const tilt = Math.sin(Date.now() * 0.0015) * 0.02;
   avCtx.save();
-  avCtx.translate(w / 2 + sway, breath);
+  avCtx.translate(w / 2, hoverY + 10);
+  avCtx.rotate(tilt);
   if (customPhoto) {
     const scale = Math.max(w / customPhoto.width, h / customPhoto.height);
     const iw = customPhoto.width * scale;
     const ih = customPhoto.height * scale;
     avCtx.drawImage(customPhoto, -iw / 2, 0, iw, ih);
     if (mouthOpen > 0.08) {
-      avCtx.fillStyle = "rgba(40, 10, 15, " + (mouthOpen * 0.65) + ")";
+      avCtx.fillStyle = "rgba(0, 243, 255, " + (mouthOpen * 0.7) + ")";
       avCtx.beginPath();
-      avCtx.ellipse(0, h * 0.43, 14, 2 + mouthOpen * 7, 0, 0, Math.PI * 2);
+      avCtx.ellipse(0, h * 0.43, 15, 2 + mouthOpen * 7, 0, 0, Math.PI * 2);
       avCtx.fill();
     }
     avCtx.restore();
-    requestAnimationFrame(drawIndianLady);
+    requestAnimationFrame(drawCyberLadyRobot);
     return;
   }
-  const hairGrad = avCtx.createLinearGradient(0, 35, 0, 370);
-  hairGrad.addColorStop(0, "#090b12");
-  hairGrad.addColorStop(0.5, "#151a28");
-  hairGrad.addColorStop(1, "#06080e");
-  avCtx.fillStyle = hairGrad;
+  const finGrad = avCtx.createLinearGradient(0, 25, 0, 220);
+  finGrad.addColorStop(0, "#051428");
+  finGrad.addColorStop(1, "#0b2e59");
+  avCtx.fillStyle = finGrad;
   avCtx.beginPath();
-  avCtx.moveTo(-70, 115);
-  avCtx.bezierCurveTo(-92, 195, -85, 295, -66, 385);
-  avCtx.lineTo(66, 385);
-  avCtx.bezierCurveTo(85, 295, 92, 195, 70, 115);
-  avCtx.closePath();
+  avCtx.moveTo(0, 32);
+  avCtx.bezierCurveTo(-68, 42, -78, 120, -64, 210);
+  avCtx.lineTo(-42, 185);
+  avCtx.lineTo(42, 185);
+  avCtx.lineTo(64, 210);
+  avCtx.bezierCurveTo(78, 120, 68, 42, 0, 32);
   avCtx.fill();
-  const suitGrad = avCtx.createLinearGradient(-95, 210, 95, 430);
-  suitGrad.addColorStop(0, "#071d36");
-  suitGrad.addColorStop(0.5, "#0d3b66");
-  suitGrad.addColorStop(1, "#030f1f");
-  avCtx.fillStyle = suitGrad;
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.lineWidth = 1.6;
+  avCtx.stroke();
+  const armorGrad = avCtx.createLinearGradient(-115, 210, 115, 430);
+  armorGrad.addColorStop(0, "#0c223f");
+  armorGrad.addColorStop(0.5, "#1b497a");
+  armorGrad.addColorStop(1, "#061326");
+  avCtx.fillStyle = armorGrad;
   avCtx.beginPath();
-  avCtx.moveTo(-36, 212);
-  avCtx.quadraticCurveTo(-96, 232, -112, 430);
-  avCtx.lineTo(112, 430);
-  avCtx.quadraticCurveTo(96, 232, 36, 212);
+  avCtx.moveTo(-34, 212);
+  avCtx.quadraticCurveTo(-105, 232, -122, 430);
+  avCtx.lineTo(122, 430);
+  avCtx.quadraticCurveTo(105, 232, 34, 212);
   avCtx.closePath();
   avCtx.fill();
   avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 2.6;
-  avCtx.beginPath();
-  avCtx.moveTo(-48, 222);
-  avCtx.quadraticCurveTo(0, 315, 88, 425);
+  avCtx.lineWidth = 2.2;
   avCtx.stroke();
   avCtx.strokeStyle = "#ffae00";
-  avCtx.lineWidth = 1.6;
+  avCtx.lineWidth = 2;
   avCtx.beginPath();
-  avCtx.moveTo(-54, 226);
-  avCtx.quadraticCurveTo(-6, 321, 80, 428);
+  avCtx.moveTo(-64, 238);
+  avCtx.lineTo(0, 325);
+  avCtx.lineTo(64, 238);
   avCtx.stroke();
-  avCtx.fillStyle = "rgba(0, 243, 255, 0.25)";
-  avCtx.beginPath();
-  avCtx.arc(0, 285, 14, 0, Math.PI * 2);
-  avCtx.fill();
-  avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 1.8;
-  avCtx.stroke();
-  const skinGrad = avCtx.createLinearGradient(0, 60, 0, 235);
-  skinGrad.addColorStop(0, "#f5c29b");
-  skinGrad.addColorStop(0.65, "#e6a678");
-  skinGrad.addColorStop(1, "#cf8a5c");
-  avCtx.fillStyle = skinGrad;
-  avCtx.beginPath();
-  avCtx.moveTo(-22, 175);
-  avCtx.lineTo(-26, 222);
-  avCtx.quadraticCurveTo(0, 245, 26, 222);
-  avCtx.lineTo(22, 175);
-  avCtx.closePath();
-  avCtx.fill();
-  avCtx.fillStyle = "rgba(130, 65, 35, 0.35)";
-  avCtx.beginPath();
-  avCtx.ellipse(0, 186, 22, 10, 0, 0, Math.PI * 2);
-  avCtx.fill();
-  avCtx.fillStyle = skinGrad;
-  avCtx.beginPath();
-  avCtx.moveTo(0, 56);
-  avCtx.bezierCurveTo(48, 56, 54, 108, 46, 145);
-  avCtx.bezierCurveTo(38, 176, 16, 190, 0, 190);
-  avCtx.bezierCurveTo(-16, 190, -38, 176, -46, 145);
-  avCtx.bezierCurveTo(-54, 108, -48, 56, 0, 56);
-  avCtx.fill();
-  avCtx.fillStyle = "rgba(235, 110, 115, 0.18)";
-  avCtx.beginPath();
-  avCtx.ellipse(-25, 138, 12, 7, 0, 0, Math.PI * 2);
-  avCtx.ellipse(25, 138, 12, 7, 0, 0, Math.PI * 2);
-  avCtx.fill();
-  avCtx.fillStyle = "#ff0055";
+  avCtx.fillStyle = "rgba(0, 243, 255, 0.3)";
   avCtx.shadowColor = "#00f3ff";
-  avCtx.shadowBlur = 8;
+  avCtx.shadowBlur = 16;
   avCtx.beginPath();
-  avCtx.arc(0, 101, 2.7, 0, Math.PI * 2);
+  avCtx.arc(0, 282, 16, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.fillStyle = "#ffffff";
+  avCtx.beginPath();
+  avCtx.arc(0, 282, 6, 0, Math.PI * 2);
   avCtx.fill();
   avCtx.shadowBlur = 0;
-  avCtx.fillStyle = "#ffae00";
+  avCtx.fillStyle = "#0b1d36";
+  avCtx.fillRect(-20, 175, 40, 44);
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.lineWidth = 1.4;
+  for (let ny = 184; ny <= 210; ny += 8) {
+    avCtx.beginPath();
+    avCtx.moveTo(-20, ny);
+    avCtx.lineTo(20, ny);
+    avCtx.stroke();
+  }
+  const faceGrad = avCtx.createLinearGradient(-50, 50, 50, 190);
+  faceGrad.addColorStop(0, "#d8f3ff");
+  faceGrad.addColorStop(0.5, "#8ecae6");
+  faceGrad.addColorStop(1, "#3a7ca5");
+  avCtx.fillStyle = faceGrad;
   avCtx.beginPath();
-  avCtx.arc(-49, 144, 4.5, 0, Math.PI * 2);
-  avCtx.arc(49, 144, 4.5, 0, Math.PI * 2);
+  avCtx.moveTo(0, 48);
+  avCtx.bezierCurveTo(48, 48, 54, 102, 44, 142);
+  avCtx.bezierCurveTo(35, 174, 15, 188, 0, 188);
+  avCtx.bezierCurveTo(-15, 188, -35, 174, -44, 142);
+  avCtx.bezierCurveTo(-54, 102, -48, 48, 0, 48);
   avCtx.fill();
-  avCtx.strokeStyle = "#14161f";
-  avCtx.lineWidth = 2.6;
-  avCtx.lineCap = "round";
-  avCtx.beginPath();
-  avCtx.moveTo(-34, 105);
-  avCtx.quadraticCurveTo(-21, 99 - mouthOpen * 2, -10, 105);
-  avCtx.moveTo(34, 105);
-  avCtx.quadraticCurveTo(21, 99 - mouthOpen * 2, 10, 105);
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.lineWidth = 2;
   avCtx.stroke();
-  new Array(-22, 22).forEach(function(ex) {
-    avCtx.save();
-    avCtx.translate(ex, 116);
-    const openH = Math.max(0.5, 6.2 * (1 - eyeLidClose));
+  avCtx.strokeStyle = "rgba(4, 22, 48, 0.55)";
+  avCtx.lineWidth = 1.3;
+  avCtx.beginPath();
+  avCtx.moveTo(-16, 52);
+  avCtx.lineTo(-10, 86);
+  avCtx.lineTo(10, 86);
+  avCtx.lineTo(16, 52);
+  avCtx.moveTo(-45, 130);
+  avCtx.lineTo(-24, 148);
+  avCtx.lineTo(-18, 178);
+  avCtx.moveTo(45, 130);
+  avCtx.lineTo(24, 148);
+  avCtx.lineTo(18, 178);
+  avCtx.stroke();
+  avCtx.fillStyle = "#00f3ff";
+  avCtx.shadowColor = "#00f3ff";
+  avCtx.shadowBlur = 12;
+  avCtx.beginPath();
+  avCtx.moveTo(0, 62);
+  avCtx.lineTo(5, 71);
+  avCtx.lineTo(0, 80);
+  avCtx.lineTo(-5, 71);
+  avCtx.closePath();
+  avCtx.fill();
+  new Array(-51, 51).forEach(function(earX) {
+    avCtx.fillStyle = "#091c36";
+    avCtx.beginPath();
+    avCtx.rect(earX - 5, 106, 10, 32);
+    avCtx.fill();
+    avCtx.strokeStyle = "#ffae00";
+    avCtx.lineWidth = 1.8;
+    avCtx.stroke();
+  });
+  new Array(-21, 21).forEach(function(ex) {
+    avCtx.fillStyle = "#031024";
+    avCtx.beginPath();
+    avCtx.ellipse(ex, 112, 13, 6.5, ex < 0 ? -0.08 : 0.08, 0, Math.PI * 2);
+    avCtx.fill();
+    avCtx.fillStyle = "#00f3ff";
+    avCtx.shadowColor = "#00f3ff";
+    avCtx.shadowBlur = 15;
+    avCtx.beginPath();
+    avCtx.ellipse(ex, 112, 9.5, 3.8, ex < 0 ? -0.08 : 0.08, 0, Math.PI * 2);
+    avCtx.fill();
     avCtx.fillStyle = "#ffffff";
     avCtx.beginPath();
-    avCtx.ellipse(0, 0, 10.5, openH, 0, 0, Math.PI * 2);
+    avCtx.arc(ex, 112, 2, 0, Math.PI * 2);
     avCtx.fill();
-    if (eyeLidClose < 0.75) {
-      avCtx.fillStyle = "#2b160c";
-      avCtx.beginPath();
-      avCtx.arc(0, 0, Math.min(4.8, openH), 0, Math.PI * 2);
-      avCtx.fill();
-      avCtx.fillStyle = "#050508";
-      avCtx.beginPath();
-      avCtx.arc(0, 0, Math.min(2.3, openH * 0.6), 0, Math.PI * 2);
-      avCtx.fill();
-      avCtx.fillStyle = "#ffffff";
-      avCtx.beginPath();
-      avCtx.arc(-1.6, -1.6, 1.3, 0, Math.PI * 2);
-      avCtx.fill();
-    }
-    avCtx.strokeStyle = "#0b0d14";
-    avCtx.lineWidth = 2.2;
-    avCtx.beginPath();
-    avCtx.moveTo(-11, 0);
-    avCtx.quadraticCurveTo(0, -openH - 1.5, 11, 0);
-    avCtx.stroke();
-    avCtx.restore();
   });
-  avCtx.strokeStyle = "rgba(155, 88, 52, 0.55)";
+  avCtx.shadowBlur = 0;
+  avCtx.strokeStyle = "rgba(4, 28, 58, 0.65)";
   avCtx.lineWidth = 1.8;
   avCtx.beginPath();
-  avCtx.moveTo(0, 118);
-  avCtx.lineTo(-2, 138);
-  avCtx.quadraticCurveTo(0, 141, 4, 138);
+  avCtx.moveTo(0, 112);
+  avCtx.lineTo(-2, 136);
+  avCtx.lineTo(3, 138);
   avCtx.stroke();
   const my = 158;
-  const jawDrop = mouthOpen * 10.5;
-  const lipWidth = 15 - mouthOpen * 1.8;
-  if (mouthOpen > 0.04) {
-    avCtx.fillStyle = "#3d0c14";
+  const jawDrop = mouthOpen * 10;
+  const lipW = 16;
+  avCtx.fillStyle = "#041329";
+  avCtx.beginPath();
+  avCtx.ellipse(0, my + jawDrop * 0.35, lipW, 3.5 + jawDrop * 0.7, 0, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.shadowColor = "#00f3ff";
+  avCtx.shadowBlur = isSpeaking ? 16 : 6;
+  avCtx.lineWidth = 2.4;
+  avCtx.beginPath();
+  avCtx.moveTo(-lipW, my);
+  avCtx.quadraticCurveTo(-6, my - 5, 0, my - 2.5);
+  avCtx.quadraticCurveTo(6, my - 5, lipW, my);
+  avCtx.stroke();
+  avCtx.beginPath();
+  avCtx.moveTo(-lipW + 1, my + jawDrop * 0.15);
+  avCtx.quadraticCurveTo(0, my + 5 + jawDrop, lipW - 1, my + jawDrop * 0.15);
+  avCtx.stroke();
+  if (mouthOpen > 0.06) {
+    avCtx.fillStyle = "#00ff9d";
     avCtx.beginPath();
-    avCtx.ellipse(0, my + jawDrop * 0.38, lipWidth - 2.5, jawDrop * 0.72, 0, 0, Math.PI * 2);
+    avCtx.ellipse(0, my + jawDrop * 0.38, lipW * 0.65, Math.max(1.5, jawDrop * 0.35), 0, 0, Math.PI * 2);
     avCtx.fill();
-    if (mouthOpen > 0.28) {
-      avCtx.fillStyle = "#f7f4f0";
-      avCtx.beginPath();
-      avCtx.rect(-8, my - 0.5, 16, Math.min(3.5, jawDrop * 0.35));
-      avCtx.fill();
-    }
-    if (mouthOpen > 0.45) {
-      avCtx.fillStyle = "#c95b68";
-      avCtx.beginPath();
-      avCtx.ellipse(0, my + jawDrop * 0.62, 6.5, 3, 0, 0, Math.PI);
-      avCtx.fill();
-    }
   }
-  avCtx.fillStyle = "#b83b4b";
-  avCtx.beginPath();
-  avCtx.moveTo(-lipWidth, my);
-  avCtx.quadraticCurveTo(-6, my - 5.5, 0, my - 3);
-  avCtx.quadraticCurveTo(6, my - 5.5, lipWidth, my);
-  avCtx.quadraticCurveTo(0, my + 1.5, -lipWidth, my);
-  avCtx.fill();
-  avCtx.fillStyle = "#cc4959";
-  avCtx.beginPath();
-  avCtx.moveTo(-lipWidth + 1, my + jawDrop * 0.15);
-  avCtx.quadraticCurveTo(0, my + 6.5 + jawDrop, lipWidth - 1, my + jawDrop * 0.15);
-  avCtx.quadraticCurveTo(0, my + 2.5 + jawDrop * 0.75, -lipWidth + 1, my + jawDrop * 0.15);
-  avCtx.fill();
-  avCtx.fillStyle = "#0e111a";
-  avCtx.beginPath();
-  avCtx.moveTo(0, 52);
-  avCtx.bezierCurveTo(-48, 55, -56, 105, -48, 165);
-  avCtx.quadraticCurveTo(-56, 115, -36, 76);
-  avCtx.quadraticCurveTo(0, 62, 36, 76);
-  avCtx.quadraticCurveTo(56, 115, 48, 165);
-  avCtx.bezierCurveTo(56, 105, 48, 55, 0, 52);
-  avCtx.fill();
+  avCtx.shadowBlur = 0;
   avCtx.restore();
-  requestAnimationFrame(drawIndianLady);
+  requestAnimationFrame(drawCyberLadyRobot);
 }
-drawIndianLady();
+drawCyberLadyRobot();
 function updateClock() {
   const now = new Date();
   document.getElementById("clock").textContent = now.toLocaleTimeString("en-IN");
@@ -737,8 +703,9 @@ function browserFallbackSpeak(text) {
     return;
   }
   window.speechSynthesis.cancel();
+  const selectedStyle = document.getElementById("styleSelect").value;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "hi-IN";
+  u.lang = selectedStyle === "english" ? "en-IN" : "hi-IN";
   u.pitch = 1.15;
   u.rate = 1.15;
   u.onend = function() {
@@ -873,8 +840,9 @@ document.getElementById("micBtn").onclick = function() {
     alert("Voice input is not supported. Please use Chrome.");
     return;
   }
+  const selectedStyle = document.getElementById("styleSelect").value;
   const recognition = new SpeechRecognition();
-  recognition.lang = "hi-IN";
+  recognition.lang = selectedStyle === "english" ? "en-IN" : "hi-IN";
   recognition.interimResults = false;
   const micBtn = document.getElementById("micBtn");
   recognition.onstart = function() {
@@ -962,14 +930,14 @@ document.getElementById("addTaskBtn").onclick = function() {
   if (!value) return;
   const raw = localStorage.getItem("jarvis_tasks");
   const tasks = raw ? JSON.parse(raw) : new Array();
-  tasks.push(value);
-  localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
-  taskInput.value = "";
-  renderTasks();
+tasks.push(value);
+localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
+taskInput.value = "";
+renderTasks();
 };
 loadHistory();
 renderNotes();
 renderTasks();
-</script>
+  </script>
 </body>
 </html>
