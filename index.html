@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S // 3D WEBGL GOD-TIER OS</title>
+<title>J.A.R.V.I.S // ARIA-PRIME GOD-TIER OS</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
 <meta name="theme-color" content="#00f3ff">
 <link href="https://googleapis.com" rel="stylesheet">
-<script src="https://cloudflare.com"></script>
 <style>
 :root {
   --cyan: #00f3ff;
@@ -43,7 +42,6 @@ body {
     linear-gradient(90deg, rgba(0, 243, 255, 0.035) 1px, transparent 1px);
   background-size: 28px 28px;
 }
-
 header {
   display: flex; justify-content: space-between; align-items: center;
   padding: 12px 26px;
@@ -93,7 +91,6 @@ header {
   width: 8px; height: 8px; border-radius: 50%; background: var(--green);
   box-shadow: 0 0 14px var(--green); animation: pulse 1s infinite;
 }
-
 .cockpit {
   max-width: 1480px; margin: auto; padding: 14px;
   display: grid; grid-template-columns: 1.08fr 385px 285px; gap: 14px;
@@ -111,23 +108,28 @@ header {
   border-bottom: 1px solid rgba(0, 243, 255, 0.3); padding-bottom: 6px;
 }
 .lady-stage {
-  position: relative; width: 100%; height: 345px;
+  position: relative; width: 100%; height: 350px;
   border-radius: 12px; overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.2), rgba(1, 4, 14, 0.99) 76%);
+  background: radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.24), rgba(1, 4, 14, 0.99) 74%);
   border: 1px solid rgba(0, 243, 255, 0.52);
   box-shadow: inset 0 0 45px rgba(0, 243, 255, 0.25);
   display: flex; align-items: center; justify-content: center;
 }
 .ring-g1 {
-  position: absolute; width: 315px; height: 315px; border-radius: 50%;
-  border: 2px dashed rgba(0, 243, 255, 0.5);
+  position: absolute; width: 318px; height: 318px; border-radius: 50%;
+  border: 2px dashed rgba(0, 243, 255, 0.55);
   animation: spinSlow 18s linear infinite; pointer-events: none;
 }
 .ring-g2 {
-  position: absolute; width: 284px; height: 284px; border-radius: 50%;
+  position: absolute; width: 286px; height: 286px; border-radius: 50%;
   border: 2.5px solid transparent;
   border-top-color: var(--gold); border-bottom-color: var(--pink);
   animation: spinRev 9s linear infinite; pointer-events: none;
+}
+.ring-g3 {
+  position: absolute; width: 260px; height: 260px; border-radius: 50%;
+  border: 1.5px dotted rgba(0, 255, 157, 0.75);
+  animation: spinSlow 14s linear infinite; pointer-events: none;
 }
 .hud-reticle {
   position: absolute; top: 8px; left: 10px; right: 10px;
@@ -136,26 +138,14 @@ header {
   color: rgba(0, 243, 255, 0.9); z-index: 4; pointer-events: none;
 }
 .circle-portal {
-  width: 244px; height: 244px; border-radius: 50%;
+  width: 240px; height: 240px; border-radius: 50%;
   overflow: hidden; position: relative; z-index: 2;
   border: 3px solid var(--cyan);
   box-shadow: 0 0 38px rgba(0, 243, 255, 0.85), inset 0 0 30px rgba(0, 243, 255, 0.5);
-  background: radial-gradient(circle at 50% 45%, #061830, #01040a 88%);
+  background: radial-gradient(circle at 50% 35%, #163252, #030917 85%);
 }
-#webglMount {
+#avatarCanvas {
   width: 100%; height: 100%; display: block;
-}
-#mediaOverlay {
-  position: absolute; inset: 0; display: none;
-  align-items: center; justify-content: center;
-}
-#customMediaImg, #customMediaVid {
-  width: 100%; height: 100%; object-fit: cover;
-}
-.voice-halo {
-  position: absolute; inset: 0; border-radius: 50%;
-  border: 4px solid rgba(0, 243, 255, 0);
-  pointer-events: none; transition: 0.06s;
 }
 .face-switcher {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px;
@@ -175,7 +165,6 @@ header {
 }
 .eq-bars { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 24px; margin-top: 6px; }
 .eq-bar { width: 4px; height: 5px; background: linear-gradient(180deg, var(--gold), var(--green), var(--cyan)); border-radius: 2px; transition: height 0.05s ease; }
-
 #chat {
   height: 58vh; min-height: 380px; overflow-y: auto; padding: 12px;
   display: flex; flex-direction: column; gap: 12px;
@@ -249,7 +238,6 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 }
 </style>
 </head>
-
 <body>
 <canvas id="bgCanvas"></canvas>
 <div class="hud-grid-overlay"></div>
@@ -258,12 +246,12 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     <div class="reactor-badge"></div>
     <div>
       <h1>J.A.R.V.I.S</h1>
-      <div class="sub">3D WEBGL NEURAL OS // ARCHITECT: KATTACKWAL</div>
+      <div class="sub">ARIA-PRIME SYNTHETIC OS // ARCHITECT: KATTACKWAL</div>
     </div>
   </div>
   <div class="telemetry-bar">
     <button class="tele-chip install-chip" id="installAppBtn" type="button">📲 INSTALL APP</button>
-    <div class="tele-chip"><div class="dot-live"></div>3D ENGINE LIVE</div>
+    <div class="tele-chip"><div class="dot-live"></div>NEURAL SYNC</div>
     <div class="tele-chip" id="netChip">LATENCY: 14ms</div>
     <div class="tele-chip" id="batteryChip">PWR: 100%</div>
     <div class="tele-chip" id="clock">00:00:00</div>
@@ -298,34 +286,29 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
   <div style="display:flex; flex-direction:column; gap:14px;">
     <div class="hud-box">
       <div class="hud-title">
-        <span>3D WEBGL // ENTITY MATRIX</span>
-        <span style="color:var(--green); font-size:10px;">● 60 FPS</span>
+        <span>ARIA-PRIME // 3-FACE MATRIX</span>
+        <span style="color:var(--green); font-size:10px;">● LIVE</span>
       </div>
       <div class="lady-stage">
-        <div class="hud-reticle"><span id="chassisTag">ENGINE: 3D NEURAL SPHERE</span><span>WEBGL 2.0</span></div>
+        <div class="hud-reticle"><span id="chassisTag">MODEL: REAL-ANDROID</span><span>SYNC: 99.9%</span></div>
         <div class="ring-g1"></div>
         <div class="ring-g2"></div>
+        <div class="ring-g3"></div>
         <div class="circle-portal">
-          <div id="webglMount"></div>
-          <div id="mediaOverlay">
-            <img id="customMediaImg" style="display:none;" alt="AI Avatar">
-            <video id="customMediaVid" style="display:none;" autoplay loop muted playsinline></video>
-          </div>
-          <div class="voice-halo" id="voiceHalo"></div>
+          <canvas id="avatarCanvas" width="360" height="360"></canvas>
         </div>
       </div>
       <div class="face-switcher">
-        <button type="button" class="face-btn active" id="fBtn1" onclick="setEngineMode(1)">A: 3D CORE</button>
-        <button type="button" class="face-btn" id="fBtn2" onclick="setEngineMode(2)">B: 3D CYBORG</button>
-        <button type="button" class="face-btn" id="fBtn3" onclick="triggerMediaUpload()">C: PHOTO/VID</button>
-        <input type="file" id="mediaUploadInput" accept="image/*,video/*" style="display:none;">
+        <button type="button" class="face-btn active" id="fBtn1" onclick="setFaceMode(1)">1. REAL LADY</button>
+        <button type="button" class="face-btn" id="fBtn2" onclick="setFaceMode(2)">2. GOLD CYBORG</button>
+        <button type="button" class="face-btn" id="fBtn3" onclick="setFaceMode(3)">3. HOLO-MESH</button>
       </div>
       <div class="core-status" id="orbState">STANDBY MODE</div>
       <div class="eq-bars" id="eqBars"></div>
       <div class="stat-grid">
         <div class="mini-stat"><span>DATE</span><strong id="dateShort">--/--</strong></div>
-        <div class="mini-stat"><span>AUDIO-REACT</span><strong style="color:var(--green);">3D LIVE</strong></div>
-        <div class="mini-stat"><span>RENDER</span><strong style="color:var(--gold);">THREE.JS</strong></div>
+        <div class="mini-stat"><span>LIP-SYNC</span><strong style="color:var(--green);">NEURAL</strong></div>
+        <div class="mini-stat"><span>CORE</span><strong style="color:var(--gold);">OMEGA</strong></div>
       </div>
     </div>
     <div class="hud-box">
@@ -359,7 +342,6 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     </div>
   </div>
 </div>
-
 <script>
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function() {});
@@ -389,10 +371,21 @@ let speechEnabled = true;
 let greeted = false;
 let currentAudio = null;
 let isSpeaking = false;
-let voiceAmp = 0;
+let mouthOpen = 0;
 let audioCtx = null;
 let analyser = null;
 let dataArray = null;
+let faceMode = Number(localStorage.getItem("jarvis_face_mode") || "1");
+function setFaceMode(m) {
+  faceMode = m;
+  localStorage.setItem("jarvis_face_mode", String(m));
+  document.getElementById("fBtn1").classList.toggle("active", m === 1);
+  document.getElementById("fBtn2").classList.toggle("active", m === 2);
+  document.getElementById("fBtn3").classList.toggle("active", m === 3);
+  const tags = { 1: "MODEL: REAL-ANDROID", 2: "MODEL: GOLD-CYBORG", 3: "MODEL: HOLO-MESH" };
+  document.getElementById("chassisTag").textContent = tags[m];
+}
+setFaceMode(faceMode);
 const welcomeMsg = "Namaste ji! Mujhe Kattackwal ji ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
 function quickAsk(q) {
   input.value = q;
@@ -451,237 +444,334 @@ function animBg() {
   requestAnimationFrame(animBg);
 }
 animBg();
+const avCanvas = document.getElementById("avatarCanvas");
+const avCtx = avCanvas.getContext("2d");
+let blinkProg = 0;
+let nextBlink = Date.now() + 2400;
 let mouseX = 0;
 let mouseY = 0;
 window.addEventListener("mousemove", function(e) {
   mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
   mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
 });
-
-let engineMode = 1;
-const mount = document.getElementById("webglMount");
-const mediaOverlay = document.getElementById("mediaOverlay");
-const customImg = document.getElementById("customMediaImg");
-const customVid = document.getElementById("customMediaVid");
-const voiceHalo = document.getElementById("voiceHalo");
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-camera.position.z = 4.2;
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setSize(244, 244);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-mount.appendChild(renderer.domElement);
-
-const ambLight = new THREE.AmbientLight(0x224466, 1.5);
-scene.add(ambLight);
-const keyLight = new THREE.PointLight(0x00f3ff, 3.2, 15);
-keyLight.position.set(2.5, 2.5, 3.5);
-scene.add(keyLight);
-const rimLight = new THREE.PointLight(0xffae00, 2.8, 15);
-rimLight.position.set(-2.5, -1.8, 2.5);
-scene.add(rimLight);
-
-// OPTION A: 3D Particle Neural Core + Wireframe Icosahedron
-const coreGroup = new THREE.Group();
-const icoGeo = new THREE.IcosahedronGeometry(1.15, 3);
-const basePos = Float32Array.from(icoGeo.attributes.position.array);
-const icoMat = new THREE.MeshStandardMaterial({
-  color: 0x00f3ff,
-  emissive: 0x004477,
-  wireframe: true,
-  roughness: 0.2,
-  metalness: 0.9
-});
-const icoMesh = new THREE.Mesh(icoGeo, icoMat);
-coreGroup.add(icoMesh);
-
-const innerCore = new THREE.Mesh(
-  new THREE.SphereGeometry(0.62, 32, 32),
-  new THREE.MeshBasicMaterial({ color: 0x00f3ff })
-);
-coreGroup.add(innerCore);
-
-const pCount = 900;
-const pGeo = new THREE.BufferGeometry();
-const pArr = new Float32Array(pCount * 3);
-for (let i = 0; i < pCount; i++) {
-  const theta = Math.random() * Math.PI * 2;
-  const phi = Math.acos(2 * Math.random() - 1);
-  const r = 1.35 + Math.random() * 0.45;
-  pArr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-  pArr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-  pArr[i * 3 + 2] = r * Math.cos(phi);
-}
-pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
-const pMat = new THREE.PointsMaterial({ color: 0x00ff9d, size: 0.032 });
-const pCloud = new THREE.Points(pGeo, pMat);
-coreGroup.add(pCloud);
-scene.add(coreGroup);
-
-// OPTION B: 3D Metallic Cyber-Head (Sculpted Three.js 3D Bust)
-const cyborgGroup = new THREE.Group();
-const headGeo = new THREE.SphereGeometry(1.05, 48, 48);
-headGeo.scale(0.82, 1.15, 0.92);
-const headMat = new THREE.MeshStandardMaterial({
-  color: 0xd0e4f5,
-  metalness: 0.92,
-  roughness: 0.18
-});
-const headMesh = new THREE.Mesh(headGeo, headMat);
-cyborgGroup.add(headMesh);
-
-const visorGeo = new THREE.TorusGeometry(0.76, 0.09, 16, 48, Math.PI * 0.85);
-const visorMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-const visorMesh = new THREE.Mesh(visorGeo, visorMat);
-visorMesh.rotation.z = Math.PI * 0.08;
-visorMesh.position.set(0, 0.14, 0.56);
-cyborgGroup.add(visorMesh);
-
-const crownRing = new THREE.Mesh(
-  new THREE.TorusGeometry(0.95, 0.035, 16, 64),
-  new THREE.MeshStandardMaterial({ color: 0xffae00, metalness: 0.95, roughness: 0.15 })
-);
-crownRing.rotation.x = Math.PI * 0.42;
-crownRing.position.y = 0.55;
-cyborgGroup.add(crownRing);
-
-const vocalRing = new THREE.Mesh(
-  new THREE.TorusGeometry(0.28, 0.04, 16, 36),
-  new THREE.MeshBasicMaterial({ color: 0x00ff9d })
-);
-vocalRing.position.set(0, -0.45, 0.88);
-cyborgGroup.add(vocalRing);
-cyborgGroup.visible = false;
-scene.add(cyborgGroup);
-
-function setEngineMode(mode) {
-  engineMode = mode;
-  document.getElementById("fBtn1").classList.toggle("active", mode === 1);
-  document.getElementById("fBtn2").classList.toggle("active", mode === 2);
-  document.getElementById("fBtn3").classList.toggle("active", mode === 3);
-  const tag = document.getElementById("chassisTag");
-  if (mode === 1) {
-    mount.style.display = "block";
-    mediaOverlay.style.display = "none";
-    coreGroup.visible = true;
-    cyborgGroup.visible = false;
-    tag.textContent = "ENGINE: 3D NEURAL SPHERE";
-  } else if (mode === 2) {
-    mount.style.display = "block";
-    mediaOverlay.style.display = "none";
-    coreGroup.visible = false;
-    cyborgGroup.visible = true;
-    tag.textContent = "ENGINE: 3D METALLIC CYBORG";
-  } else {
-    mount.style.display = "none";
-    mediaOverlay.style.display = "flex";
-    tag.textContent = "ENGINE: CUSTOM AI MEDIA";
+function drawRealLady(lidClose) {
+  const hairBack = avCtx.createRadialGradient(0, -30, 30, 0, 0, 165);
+  hairBack.addColorStop(0, "#141c2e");
+  hairBack.addColorStop(0.6, "#080c14");
+  hairBack.addColorStop(1, "#020306");
+  avCtx.fillStyle = hairBack;
+  avCtx.beginPath();
+  avCtx.moveTo(0, -152);
+  avCtx.bezierCurveTo(-132, -152, -148, 25, -118, 175);
+  avCtx.lineTo(118, 175);
+  avCtx.bezierCurveTo(148, 25, 132, -152, 0, -152);
+  avCtx.fill();
+  const neckGrad = avCtx.createLinearGradient(-46, 72, 46, 175);
+  neckGrad.addColorStop(0, "#8c5642");
+  neckGrad.addColorStop(0.3, "#e0a387");
+  neckGrad.addColorStop(0.55, "#f2bfa4");
+  neckGrad.addColorStop(0.8, "#c28267");
+  neckGrad.addColorStop(1, "#6b3e2e");
+  avCtx.fillStyle = neckGrad;
+  avCtx.beginPath();
+  avCtx.moveTo(-40, 72);
+  avCtx.lineTo(-54, 175);
+  avCtx.lineTo(54, 175);
+  avCtx.lineTo(40, 72);
+  avCtx.closePath();
+  avCtx.fill();
+  avCtx.strokeStyle = "rgba(0, 243, 255, 0.65)";
+  avCtx.lineWidth = 1.4;
+  avCtx.beginPath();
+  avCtx.moveTo(-42, 114);
+  avCtx.quadraticCurveTo(0, 132, 42, 114);
+  avCtx.stroke();
+  const skinBase = avCtx.createRadialGradient(-16, -28, 15, 0, -5, 130);
+  skinBase.addColorStop(0, "#ffeadb");
+  skinBase.addColorStop(0.45, "#f5c5aa");
+  skinBase.addColorStop(0.78, "#d99779");
+  skinBase.addColorStop(1, "#8f553e");
+  avCtx.fillStyle = skinBase;
+  avCtx.beginPath();
+  avCtx.moveTo(0, -126);
+  avCtx.bezierCurveTo(80, -126, 92, -36, 76, 26);
+  avCtx.bezierCurveTo(60, 82, 24, 104, 0, 104);
+  avCtx.bezierCurveTo(-24, 104, -60, 82, -76, 26);
+  avCtx.bezierCurveTo(-92, -36, -80, -126, 0, -126);
+  avCtx.fill();
+  avCtx.fillStyle = "rgba(225, 95, 110, 0.24)";
+  avCtx.beginPath();
+  avCtx.ellipse(-44, 14, 21, 12, -0.15, 0, Math.PI * 2);
+  avCtx.ellipse(44, 14, 21, 12, 0.15, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.strokeStyle = "rgba(0, 243, 255, 0.6)";
+  avCtx.lineWidth = 1.2;
+  avCtx.beginPath();
+  avCtx.moveTo(-79, -8);
+  avCtx.lineTo(-48, 22);
+  avCtx.lineTo(-30, 88);
+  avCtx.moveTo(79, -8);
+  avCtx.lineTo(48, 22);
+  avCtx.lineTo(30, 88);
+  avCtx.stroke();
+  avCtx.fillStyle = "#00f3ff";
+  avCtx.shadowColor = "#00f3ff";
+  avCtx.shadowBlur = 14;
+  avCtx.beginPath();
+  avCtx.arc(0, -52, 3.8, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.shadowBlur = 0;
+  avCtx.strokeStyle = "#12151f";
+  avCtx.lineWidth = 3.8;
+  avCtx.lineCap = "round";
+  avCtx.beginPath();
+  avCtx.moveTo(-60, -40);
+  avCtx.quadraticCurveTo(-38, -52 - mouthOpen * 3, -18, -42);
+  avCtx.moveTo(60, -40);
+  avCtx.quadraticCurveTo(38, -52 - mouthOpen * 3, 18, -42);
+  avCtx.stroke();
+  new Array(-38, 38).forEach(function(ex) {
+    avCtx.save();
+    avCtx.translate(ex, -20);
+    const openH = Math.max(0.6, 11 * (1 - lidClose));
+    avCtx.fillStyle = "#f7fbff";
+    avCtx.beginPath();
+    avCtx.ellipse(0, 0, 18, openH, 0, 0, Math.PI * 2);
+    avCtx.fill();
+    if (lidClose < 0.78) {
+      const lookX = mouseX * 3.2;
+      const lookY = mouseY * 2.2;
+      const irisGrad = avCtx.createRadialGradient(lookX, lookY, 1, lookX, lookY, 8.8);
+      irisGrad.addColorStop(0, "#02182b");
+      irisGrad.addColorStop(0.4, "#00e5ff");
+      irisGrad.addColorStop(0.8, "#005bb5");
+      irisGrad.addColorStop(1, "#010e1c");
+      avCtx.fillStyle = irisGrad;
+      avCtx.beginPath();
+      avCtx.arc(lookX, lookY, Math.min(8.8, openH), 0, Math.PI * 2);
+      avCtx.fill();
+      avCtx.fillStyle = "#020308";
+      avCtx.beginPath();
+      avCtx.arc(lookX, lookY, Math.min(3.8, openH * 0.52), 0, Math.PI * 2);
+      avCtx.fill();
+      avCtx.fillStyle = "#ffffff";
+      avCtx.beginPath();
+      avCtx.arc(lookX - 3, lookY - 3, 2.3, 0, Math.PI * 2);
+      avCtx.fill();
+    }
+    avCtx.strokeStyle = "#06080d";
+    avCtx.lineWidth = 3.5;
+    avCtx.beginPath();
+    avCtx.moveTo(-19, 1);
+    avCtx.quadraticCurveTo(0, -openH - 3, 19, 1);
+    avCtx.stroke();
+    avCtx.restore();
+  });
+  avCtx.strokeStyle = "rgba(135, 72, 48, 0.6)";
+  avCtx.lineWidth = 2.2;
+  avCtx.beginPath();
+  avCtx.moveTo(-9, 15);
+  avCtx.quadraticCurveTo(0, 21, 9, 15);
+  avCtx.stroke();
+  const my = 49;
+  const jawDrop = mouthOpen * 16;
+  const lipW = 26 - mouthOpen * 3;
+  if (mouthOpen > 0.04) {
+    avCtx.fillStyle = "#360710";
+    avCtx.beginPath();
+    avCtx.ellipse(0, my + jawDrop * 0.38, lipW - 3.5, jawDrop * 0.74, 0, 0, Math.PI * 2);
+    avCtx.fill();
+    if (mouthOpen > 0.24) {
+      avCtx.fillStyle = "#f8f6f2";
+      avCtx.beginPath();
+      avCtx.rect(-14, my - 0.5, 28, Math.min(5, jawDrop * 0.36));
+      avCtx.fill();
+    }
   }
+  avCtx.fillStyle = "#b52f44";
+  avCtx.beginPath();
+  avCtx.moveTo(-lipW, my);
+  avCtx.quadraticCurveTo(-10, my - 9, 0, my - 5);
+  avCtx.quadraticCurveTo(10, my - 9, lipW, my);
+  avCtx.quadraticCurveTo(0, my + 2.2, -lipW, my);
+  avCtx.fill();
+  avCtx.fillStyle = "#d6455b";
+  avCtx.beginPath();
+  avCtx.moveTo(-lipW + 1.5, my + jawDrop * 0.15);
+  avCtx.quadraticCurveTo(0, my + 11 + jawDrop, lipW - 1.5, my + jawDrop * 0.15);
+  avCtx.quadraticCurveTo(0, my + 4 + jawDrop * 0.75, -lipW + 1.5, my + jawDrop * 0.15);
+  avCtx.fill();
+  avCtx.fillStyle = "#080b12";
+  avCtx.beginPath();
+  avCtx.moveTo(0, -132);
+  avCtx.bezierCurveTo(-86, -128, -98, -36, -84, 75);
+  avCtx.quadraticCurveTo(-94, -22, -60, -88);
+  avCtx.quadraticCurveTo(0, -110, 60, -88);
+  avCtx.quadraticCurveTo(94, -22, 84, 75);
+  avCtx.bezierCurveTo(98, -36, 86, -128, 0, -132);
+  avCtx.fill();
 }
-
-function triggerMediaUpload() {
-  const saved = localStorage.getItem("jarvis_3d_custom_media");
-  if (saved && engineMode !== 3) {
-    loadSavedMedia(saved);
-    setEngineMode(3);
-    return;
-  }
-  document.getElementById("mediaUploadInput").click();
+function drawGoldCyborg(lidClose) {
+  const crownGrad = avCtx.createLinearGradient(0, -145, 0, 145);
+  crownGrad.addColorStop(0, "#141824");
+  crownGrad.addColorStop(1, "#05070c");
+  avCtx.fillStyle = crownGrad;
+  avCtx.beginPath();
+  avCtx.moveTo(0, -145);
+  avCtx.bezierCurveTo(-115, -130, -122, 30, -98, 165);
+  avCtx.lineTo(98, 165);
+  avCtx.bezierCurveTo(122, 30, 115, -130, 0, -145);
+  avCtx.fill();
+  avCtx.fillStyle = "#182236";
+  avCtx.fillRect(-38, 70, 76, 105);
+  const metalGrad = avCtx.createLinearGradient(-85, -120, 85, 105);
+  metalGrad.addColorStop(0, "#fff2cc");
+  metalGrad.addColorStop(0.35, "#ffae00");
+  metalGrad.addColorStop(0.7, "#b36b00");
+  metalGrad.addColorStop(1, "#3d2200");
+  avCtx.fillStyle = metalGrad;
+  avCtx.beginPath();
+  avCtx.moveTo(0, -124);
+  avCtx.bezierCurveTo(78, -124, 88, -34, 72, 26);
+  avCtx.bezierCurveTo(56, 80, 22, 102, 0, 102);
+  avCtx.bezierCurveTo(-22, 102, -56, 80, -72, 26);
+  avCtx.bezierCurveTo(-88, -34, -78, -124, 0, -124);
+  avCtx.fill();
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.lineWidth = 2;
+  avCtx.stroke();
+  avCtx.strokeStyle = "#111622";
+  avCtx.lineWidth = 2.4;
+  avCtx.beginPath();
+  avCtx.moveTo(-28, -120);
+  avCtx.lineTo(-16, -70);
+  avCtx.lineTo(16, -70);
+  avCtx.lineTo(28, -120);
+  avCtx.moveTo(-76, -12);
+  avCtx.lineTo(-42, 16);
+  avCtx.lineTo(-26, 86);
+  avCtx.moveTo(76, -12);
+  avCtx.lineTo(42, 16);
+  avCtx.lineTo(26, 86);
+  avCtx.stroke();
+  new Array(-36, 36).forEach(function(ex) {
+    const openH = Math.max(1, 9 * (1 - lidClose));
+    avCtx.fillStyle = "#050a14";
+    avCtx.beginPath();
+    avCtx.ellipse(ex, -18, 19, 10, ex < 0 ? -0.1 : 0.1, 0, Math.PI * 2);
+    avCtx.fill();
+    avCtx.fillStyle = "#00f3ff";
+    avCtx.shadowColor = "#00f3ff";
+    avCtx.shadowBlur = 18;
+    avCtx.beginPath();
+    avCtx.ellipse(ex, -18, 14, openH * 0.65, ex < 0 ? -0.1 : 0.1, 0, Math.PI * 2);
+    avCtx.fill();
+    avCtx.fillStyle = "#ffffff";
+    avCtx.beginPath();
+    avCtx.arc(ex, -18, 3, 0, Math.PI * 2);
+    avCtx.fill();
+  });
+  avCtx.shadowBlur = 0;
+  const my = 48;
+  const jawDrop = mouthOpen * 15;
+  const lipW = 24;
+  avCtx.fillStyle = "#081224";
+  avCtx.beginPath();
+  avCtx.ellipse(0, my + jawDrop * 0.35, lipW, 4 + jawDrop * 0.72, 0, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.shadowColor = "#00f3ff";
+  avCtx.shadowBlur = 14;
+  avCtx.lineWidth = 3;
+  avCtx.beginPath();
+  avCtx.moveTo(-lipW, my);
+  avCtx.quadraticCurveTo(0, my - 7, lipW, my);
+  avCtx.moveTo(-lipW + 2, my + jawDrop * 0.15);
+  avCtx.quadraticCurveTo(0, my + 8 + jawDrop, lipW - 2, my + jawDrop * 0.15);
+  avCtx.stroke();
+  avCtx.shadowBlur = 0;
 }
-
-function loadSavedMedia(dataUrl) {
-  if (dataUrl.startsWith("data:video")) {
-    customImg.style.display = "none";
-    customVid.style.display = "block";
-    customVid.src = dataUrl;
-  } else {
-    customVid.style.display = "none";
-    customImg.style.display = "block";
-    customImg.src = dataUrl;
+function drawHoloMesh(lidClose) {
+  avCtx.strokeStyle = "#00f3ff";
+  avCtx.shadowColor = "#00f3ff";
+  avCtx.shadowBlur = 12;
+  avCtx.lineWidth = 1.6;
+  avCtx.fillStyle = "rgba(0, 243, 255, 0.12)";
+  avCtx.beginPath();
+  avCtx.moveTo(0, -125);
+  avCtx.bezierCurveTo(78, -125, 88, -35, 72, 26);
+  avCtx.bezierCurveTo(56, 80, 22, 102, 0, 102);
+  avCtx.bezierCurveTo(-22, 102, -56, 80, -72, 26);
+  avCtx.bezierCurveTo(-88, -35, -78, -125, 0, -125);
+  avCtx.fill();
+  avCtx.stroke();
+  for (let y = -100; y <= 90; y += 16) {
+    const span = Math.sqrt(Math.max(0, 1 - Math.pow(y / 120, 2))) * 76;
+    avCtx.beginPath();
+    avCtx.moveTo(-span, y);
+    avCtx.quadraticCurveTo(0, y + 8, span, y);
+    avCtx.stroke();
   }
+  new Array(-36, 36).forEach(function(ex) {
+    const openH = Math.max(1, 9 * (1 - lidClose));
+    avCtx.fillStyle = "#ffffff";
+    avCtx.beginPath();
+    avCtx.ellipse(ex, -18, 15, openH * 0.7, 0, 0, Math.PI * 2);
+    avCtx.fill();
+  });
+  const my = 48;
+  const jawDrop = mouthOpen * 16;
+  avCtx.fillStyle = "#00ff9d";
+  avCtx.beginPath();
+  avCtx.ellipse(0, my + jawDrop * 0.35, 24, 3 + jawDrop * 0.75, 0, 0, Math.PI * 2);
+  avCtx.fill();
+  avCtx.shadowBlur = 0;
 }
-
-const savedMedia = localStorage.getItem("jarvis_3d_custom_media");
-if (savedMedia) loadSavedMedia(savedMedia);
-
-document.getElementById("mediaUploadInput").onchange = function(e) {
-  const file = e.target.files.item(0);
-  if (!file) return;
-  if (file.type.startsWith("video/")) {
-    const url = URL.createObjectURL(file);
-    customImg.style.display = "none";
-    customVid.style.display = "block";
-    customVid.src = url;
-    setEngineMode(3);
-  } else {
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      loadSavedMedia(ev.target.result);
-      try { localStorage.setItem("jarvis_3d_custom_media", ev.target.result); } catch (err) {}
-      setEngineMode(3);
-    };
-    reader.readAsDataURL(file);
-  }
-};
-
-function animate3D() {
-  requestAnimationFrame(animate3D);
+function renderAvatarLoop() {
+  const w = avCanvas.width;
+  const h = avCanvas.height;
+  avCtx.clearRect(0, 0, w, h);
   if (isSpeaking && analyser && dataArray) {
     analyser.getByteFrequencyData(dataArray);
     let sum = 0;
     for (let i = 2; i < 24; i++) sum += dataArray.at(i);
-    const target = Math.min(1, Math.max(0, (sum / 22 - 15) / 85));
-    voiceAmp += (target - voiceAmp) * 0.45;
+    const avg = sum / 22;
+    const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 86));
+    mouthOpen += (targetOpen - mouthOpen) * 0.52;
   } else if (isSpeaking) {
-    const t = Date.now() * 0.022;
-    voiceAmp = Math.abs(Math.sin(t) * Math.cos(t * 0.6)) * 0.85;
+    const t = Date.now() * 0.025;
+    mouthOpen = Math.abs(Math.sin(t) * Math.cos(t * 0.65)) * 0.88;
   } else {
-    voiceAmp += (0 - voiceAmp) * 0.25;
+    mouthOpen += (0 - mouthOpen) * 0.3;
   }
-
   bars.forEach(function(b, idx) {
     if (isSpeaking) {
       const wave = Math.sin(Date.now() * 0.022 + idx * 0.7) * 6;
-      b.style.height = Math.max(5, Math.min(24, 5 + voiceAmp * 19 + wave)) + "px";
+      b.style.height = Math.max(5, Math.min(24, 5 + mouthOpen * 19 + wave)) + "px";
     } else {
       b.style.height = "5px";
     }
   });
-
-  voiceHalo.style.borderColor = "rgba(0, 243, 255, " + (voiceAmp * 0.95) + ")";
-  voiceHalo.style.boxShadow = "inset 0 0 " + (10 + voiceAmp * 35) + "px rgba(0, 243, 255, " + (voiceAmp * 0.9) + ")";
-
-  const time = Date.now() * 0.002;
-  if (engineMode === 1) {
-    const pos = icoGeo.attributes.position.array;
-    for (let i = 0; i < pos.length; i += 3) {
-      const vx = basePos[i];
-      const vy = basePos[i + 1];
-      const vz = basePos[i + 2];
-      const wave = Math.sin(vx * 3.5 + time * 2.5) * Math.cos(vy * 3.5 + time * 2) * (0.06 + voiceAmp * 0.28);
-      pos[i] = vx * (1 + wave);
-      pos[i + 1] = vy * (1 + wave);
-      pos[i + 2] = vz * (1 + wave);
+  if (Date.now() > nextBlink) {
+    blinkProg += 0.25;
+    if (blinkProg >= Math.PI) {
+      blinkProg = 0;
+      nextBlink = Date.now() + 2500 + Math.random() * 2400;
     }
-    icoGeo.attributes.position.needsUpdate = true;
-    coreGroup.rotation.y += 0.008 + voiceAmp * 0.03;
-    coreGroup.rotation.x = mouseY * 0.35;
-    pCloud.rotation.y -= 0.012;
-    innerCore.scale.setScalar(0.85 + voiceAmp * 0.55);
-  } else if (engineMode === 2) {
-    cyborgGroup.rotation.y = Math.sin(time * 0.6) * 0.28 + mouseX * 0.45;
-    cyborgGroup.rotation.x = mouseY * 0.25;
-    vocalRing.scale.set(1 + voiceAmp * 0.4, 0.4 + voiceAmp * 1.6, 1);
-    crownRing.rotation.z += 0.02;
   }
-
-  if (engineMode !== 3) {
-    renderer.render(scene, camera);
-  }
+  const lidClose = Math.sin(blinkProg);
+  const floatY = Math.sin(Date.now() * 0.0025) * 3.5;
+  const tilt = Math.sin(Date.now() * 0.0014) * 0.025 + mouseX * 0.04;
+  avCtx.save();
+  avCtx.translate(w / 2 + mouseX * 4, h / 2 + floatY + 14 + mouseY * 3);
+  avCtx.rotate(tilt);
+  if (faceMode === 2) drawGoldCyborg(lidClose);
+  else if (faceMode === 3) drawHoloMesh(lidClose);
+  else drawRealLady(lidClose);
+  avCtx.restore();
+  requestAnimationFrame(renderAvatarLoop);
 }
-animate3D();
-
+renderAvatarLoop();
 function updateClock() {
   const now = new Date();
   document.getElementById("clock").textContent = now.toLocaleTimeString("en-IN");
@@ -735,7 +825,7 @@ function stopAudio() {
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   isSpeaking = false;
-  voiceAmp = 0;
+  mouthOpen = 0;
   orbState.textContent = "STANDBY MODE";
 }
 function browserFallbackSpeak(text) {
@@ -752,7 +842,7 @@ function browserFallbackSpeak(text) {
   u.rate = 1.15;
   u.onend = function() {
     isSpeaking = false;
-    voiceAmp = 0;
+    mouthOpen = 0;
     orbState.textContent = "STANDBY MODE";
   };
   window.speechSynthesis.speak(u);
@@ -793,7 +883,7 @@ async function speak(text) {
       }
       currentAudio.onended = function() {
         isSpeaking = false;
-        voiceAmp = 0;
+        mouthOpen = 0;
         orbState.textContent = "STANDBY MODE";
       };
       await currentAudio.play();
@@ -810,7 +900,6 @@ document.body.addEventListener("click", function() {
     speak(welcomeMsg);
   }
 }, { once: true });
-
 async function sendMessage() {
   const message = input.value.trim();
   if (!message) return;
@@ -849,7 +938,7 @@ async function sendMessage() {
     speak(reply);
   } catch (error) {
     isSpeaking = false;
-    voiceAmp = 0;
+    mouthOpen = 0;
     orbState.textContent = "STANDBY MODE";
     waiting.textContent = "Error: " + error.message;
     document.getElementById("connection").textContent = "ERROR";
@@ -984,4 +1073,3 @@ renderTasks();
 </script>
 </body>
 </html>
-
