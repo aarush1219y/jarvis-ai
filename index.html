@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S // ARIA-X CYBERNETIC CORE</title>
+<title>J.A.R.V.I.S // ARIA-PRIME GOD-TIER OS</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
@@ -17,15 +17,15 @@
   --pink: #ff0055;
   --green: #00ff9d;
   --bg: #010308;
-  --panel: rgba(3, 11, 24, 0.84);
+  --panel: rgba(2, 10, 22, 0.86);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: var(--bg);
   background-image:
-    radial-gradient(circle at 50% 45%, rgba(0, 243, 255, 0.16), transparent 60%),
-    radial-gradient(circle at 10% 10%, rgba(0, 102, 255, 0.18), transparent 45%),
-    radial-gradient(circle at 90% 90%, rgba(255, 174, 0, 0.12), transparent 45%);
+    radial-gradient(circle at 50% 42%, rgba(0, 243, 255, 0.22), transparent 58%),
+    radial-gradient(circle at 12% 12%, rgba(0, 102, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 88% 88%, rgba(255, 174, 0, 0.16), transparent 45%);
   color: #eafaff;
   font-family: 'Rajdhani', sans-serif;
   min-height: 100vh;
@@ -38,36 +38,36 @@ body {
 .hud-grid-overlay {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image:
-    linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(rgba(0, 243, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 header {
   display: flex; justify-content: space-between; align-items: center;
   padding: 12px 26px;
-  background: linear-gradient(180deg, rgba(0, 243, 255, 0.14), rgba(1, 5, 14, 0.94));
-  backdrop-filter: blur(22px);
-  border-bottom: 1px solid rgba(0, 243, 255, 0.45);
-  box-shadow: 0 6px 40px rgba(0, 243, 255, 0.2);
+  background: linear-gradient(180deg, rgba(0, 243, 255, 0.16), rgba(1, 4, 12, 0.96));
+  backdrop-filter: blur(26px);
+  border-bottom: 1px solid rgba(0, 243, 255, 0.55);
+  box-shadow: 0 8px 45px rgba(0, 243, 255, 0.25);
   flex-wrap: wrap; gap: 10px;
 }
 .brand-box { display: flex; align-items: center; gap: 14px; }
 .reactor-badge {
-  width: 42px; height: 42px; border-radius: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
   border: 2px solid var(--cyan);
-  box-shadow: 0 0 20px var(--cyan), inset 0 0 12px var(--cyan);
+  box-shadow: 0 0 24px var(--cyan), inset 0 0 14px var(--cyan);
   display: flex; align-items: center; justify-content: center;
-  position: relative; animation: spinSlow 10s linear infinite;
+  position: relative; animation: spinSlow 9s linear infinite;
 }
 .reactor-badge::before {
   content: ""; width: 16px; height: 16px; border-radius: 50%;
   background: radial-gradient(circle, #fff, var(--cyan));
-  box-shadow: 0 0 15px #fff;
+  box-shadow: 0 0 18px #fff;
 }
 .brand-box h1 {
-  font-family: 'Orbitron', sans-serif; font-size: 1.9rem; font-weight: 900;
-  letter-spacing: 8px; color: #fff;
-  text-shadow: 0 0 15px var(--cyan), 0 0 35px var(--blue);
+  font-family: 'Orbitron', sans-serif; font-size: 1.95rem; font-weight: 900;
+  letter-spacing: 9px; color: #fff;
+  text-shadow: 0 0 18px var(--cyan), 0 0 40px var(--blue);
 }
 .brand-box .sub {
   font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2.5px;
@@ -75,70 +75,78 @@ header {
 }
 .telemetry-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tele-chip {
-  background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.4);
+  background: rgba(0, 243, 255, 0.09); border: 1px solid rgba(0, 243, 255, 0.45);
   padding: 6px 12px; border-radius: 4px; font-family: 'Share Tech Mono', monospace;
   font-size: 11px; color: var(--cyan); display: flex; align-items: center; gap: 6px;
 }
 .install-chip {
-  background: linear-gradient(135deg, rgba(255, 174, 0, 0.25), rgba(0, 243, 255, 0.25));
+  background: linear-gradient(135deg, rgba(255, 174, 0, 0.3), rgba(0, 243, 255, 0.3));
   border: 1px solid var(--gold); color: #fff; cursor: pointer; transition: 0.25s;
 }
 .install-chip:hover {
   background: linear-gradient(135deg, var(--gold), var(--cyan)); color: #01040a;
-  box-shadow: 0 0 25px rgba(255, 174, 0, 0.85);
+  box-shadow: 0 0 28px rgba(255, 174, 0, 0.9);
 }
 .dot-live {
   width: 8px; height: 8px; border-radius: 50%; background: var(--green);
-  box-shadow: 0 0 12px var(--green); animation: pulse 1s infinite;
+  box-shadow: 0 0 14px var(--green); animation: pulse 1s infinite;
 }
+
 .cockpit {
-  max-width: 1460px; margin: auto; padding: 14px;
-  display: grid; grid-template-columns: 1.08fr 375px 285px; gap: 14px;
+  max-width: 1480px; margin: auto; padding: 14px;
+  display: grid; grid-template-columns: 1.08fr 385px 285px; gap: 14px;
 }
 .hud-box {
-  background: var(--panel); backdrop-filter: blur(24px);
-  border: 1px solid rgba(0, 243, 255, 0.38);
+  background: var(--panel); backdrop-filter: blur(26px);
+  border: 1px solid rgba(0, 243, 255, 0.42);
   clip-path: polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px));
   padding: 15px; position: relative;
-  box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.08), 0 10px 35px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 0 32px rgba(0, 243, 255, 0.09), 0 12px 40px rgba(0, 0, 0, 0.72);
 }
 .hud-title {
   font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2.5px;
   color: var(--cyan); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-  border-bottom: 1px solid rgba(0, 243, 255, 0.28); padding-bottom: 6px;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.3); padding-bottom: 6px;
 }
 .lady-stage {
-  position: relative; width: 100%; height: 385px;
-  border-radius: 10px; overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, rgba(0, 243, 255, 0.26), rgba(1, 5, 16, 0.98) 76%);
-  border: 1px solid rgba(0, 243, 255, 0.5);
-  box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.25);
+  position: relative; width: 100%; height: 375px;
+  border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.24), rgba(1, 4, 14, 0.99) 74%);
+  border: 1px solid rgba(0, 243, 255, 0.52);
+  box-shadow: inset 0 0 45px rgba(0, 243, 255, 0.25);
   display: flex; align-items: center; justify-content: center;
 }
-.holo-ring-outer {
-  position: absolute; width: 300px; height: 300px; border-radius: 50%;
-  border: 2px dashed rgba(0, 243, 255, 0.45);
-  animation: spinSlow 20s linear infinite; pointer-events: none;
+.ring-g1 {
+  position: absolute; width: 325px; height: 325px; border-radius: 50%;
+  border: 2px dashed rgba(0, 243, 255, 0.55);
+  animation: spinSlow 18s linear infinite; pointer-events: none;
 }
-.holo-ring-inner {
-  position: absolute; width: 240px; height: 240px; border-radius: 50%;
-  border: 1.5px dotted rgba(255, 174, 0, 0.65);
-  animation: spinRev 12s linear infinite; pointer-events: none;
+.ring-g2 {
+  position: absolute; width: 292px; height: 292px; border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: var(--gold); border-bottom-color: var(--pink);
+  animation: spinRev 9s linear infinite; pointer-events: none;
+}
+.ring-g3 {
+  position: absolute; width: 264px; height: 264px; border-radius: 50%;
+  border: 1.5px dotted rgba(0, 255, 157, 0.75);
+  animation: spinSlow 14s linear infinite; pointer-events: none;
 }
 .hud-reticle {
   position: absolute; top: 10px; left: 10px; right: 10px;
   display: flex; justify-content: space-between;
   font-family: 'Share Tech Mono', monospace; font-size: 10px;
-  color: rgba(0, 243, 255, 0.85); z-index: 4; pointer-events: none;
+  color: rgba(0, 243, 255, 0.9); z-index: 4; pointer-events: none;
+}
+.circle-portal {
+  width: 242px; height: 242px; border-radius: 50%;
+  overflow: hidden; position: relative; z-index: 2;
+  border: 3px solid var(--cyan);
+  box-shadow: 0 0 35px rgba(0, 243, 255, 0.8), inset 0 0 28px rgba(0, 243, 255, 0.45);
+  background: radial-gradient(circle at 50% 35%, #163252, #030917 85%);
 }
 #avatarCanvas {
-  width: 100%; height: 100%; object-fit: cover; z-index: 2;
-  filter: drop-shadow(0 0 24px rgba(0, 243, 255, 0.6));
-}
-.holo-emitter {
-  position: absolute; bottom: 0; left: 10%; width: 80%; height: 42px;
-  background: radial-gradient(ellipse at bottom, rgba(0, 243, 255, 0.65), transparent 72%);
-  z-index: 3; pointer-events: none;
+  width: 100%; height: 100%; display: block;
 }
 .core-status {
   font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 3px;
@@ -146,6 +154,7 @@ header {
 }
 .eq-bars { display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 28px; margin-top: 8px; }
 .eq-bar { width: 4px; height: 5px; background: linear-gradient(180deg, var(--gold), var(--green), var(--cyan)); border-radius: 2px; transition: height 0.05s ease; }
+
 #chat {
   height: 58vh; min-height: 380px; overflow-y: auto; padding: 12px;
   display: flex; flex-direction: column; gap: 12px;
@@ -157,28 +166,28 @@ header {
 }
 .user {
   align-self: flex-end;
-  background: linear-gradient(135deg, rgba(0, 102, 255, 0.48), rgba(0, 243, 255, 0.22));
+  background: linear-gradient(135deg, rgba(0, 102, 255, 0.52), rgba(0, 243, 255, 0.24));
   border-right: 3px solid #38b6ff;
 }
 .bot {
   align-self: flex-start;
-  background: linear-gradient(135deg, rgba(0, 243, 255, 0.18), rgba(0, 45, 110, 0.18));
+  background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(0, 45, 110, 0.2));
   border-left: 3px solid var(--cyan);
 }
 .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .q-chip {
-  background: rgba(0, 243, 255, 0.07); border: 1px solid rgba(0, 243, 255, 0.32);
+  background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.35);
   color: #aef6ff; padding: 5px 10px; border-radius: 20px; font-size: 11px;
   font-family: 'Share Tech Mono', monospace; cursor: pointer; transition: 0.2s;
 }
-.q-chip:hover { background: var(--cyan); color: #01040a; box-shadow: 0 0 14px var(--cyan); }
+.q-chip:hover { background: var(--cyan); color: #01040a; box-shadow: 0 0 16px var(--cyan); }
 .controls { display: flex; gap: 8px; margin-top: 10px; }
 input, textarea, select {
   width: 100%; padding: 12px 14px; border-radius: 6px;
-  border: 1px solid rgba(0, 243, 255, 0.38); background: rgba(1, 7, 18, 0.94);
+  border: 1px solid rgba(0, 243, 255, 0.4); background: rgba(1, 7, 18, 0.95);
   color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 15px; outline: none;
 }
-input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 18px rgba(0, 243, 255, 0.35); }
+input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); }
 .controls input { flex: 1; }
 button {
   border: 0; border-radius: 6px; padding: 12px 16px;
@@ -186,15 +195,15 @@ button {
   font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 800;
   letter-spacing: 1px; cursor: pointer; transition: 0.2s;
 }
-button:hover { transform: translateY(-2px); box-shadow: 0 0 24px rgba(0, 243, 255, 0.85); }
+button:hover { transform: translateY(-2px); box-shadow: 0 0 26px rgba(0, 243, 255, 0.9); }
 button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: #fff; box-shadow: 0 0 28px #ff0055; }
 .ghost {
-  background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.38);
+  background: rgba(0, 243, 255, 0.09); border: 1px solid rgba(0, 243, 255, 0.4);
   color: var(--cyan); padding: 7px 11px; font-size: 10px;
 }
 .bottom-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
 .note-item {
-  background: rgba(0, 243, 255, 0.06); border: 1px solid rgba(0, 243, 255, 0.22);
+  background: rgba(0, 243, 255, 0.07); border: 1px solid rgba(0, 243, 255, 0.25);
   padding: 8px 11px; border-radius: 6px; margin-top: 7px;
   display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px;
 }
@@ -202,7 +211,7 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 .full { width: 100%; margin-top: 8px; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
 .mini-stat {
-  background: rgba(0, 243, 255, 0.07); border: 1px solid rgba(0, 243, 255, 0.25);
+  background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.28);
   border-radius: 6px; padding: 6px; text-align: center;
 }
 .mini-stat span { display: block; font-size: 9px; color: #7ce8ff; font-family: 'Orbitron'; }
@@ -219,6 +228,7 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 }
 </style>
 </head>
+
 <body>
 <canvas id="bgCanvas"></canvas>
 <div class="hud-grid-overlay"></div>
@@ -227,13 +237,13 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     <div class="reactor-badge"></div>
     <div>
       <h1>J.A.R.V.I.S</h1>
-      <div class="sub">ARIA-X CYBERNETIC OS // ARCHITECT: KATTACKWAL</div>
+      <div class="sub">ARIA-PRIME SYNTHETIC OS // ARCHITECT: KATTACKWAL</div>
     </div>
   </div>
   <div class="telemetry-bar">
     <button class="tele-chip install-chip" id="installAppBtn" type="button">📲 INSTALL APP</button>
     <div class="tele-chip"><div class="dot-live"></div>NEURAL SYNC</div>
-    <div class="tele-chip" id="netChip">LATENCY: 16ms</div>
+    <div class="tele-chip" id="netChip">LATENCY: 14ms</div>
     <div class="tele-chip" id="batteryChip">PWR: 100%</div>
     <div class="tele-chip" id="clock">00:00:00</div>
   </div>
@@ -267,28 +277,30 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
   <div style="display:flex; flex-direction:column; gap:14px;">
     <div class="hud-box">
       <div class="hud-title">
-        <span>ARIA-X FEMALE ANDROID</span>
-        <span style="color:var(--gold); font-size:10px;">ONLINE</span>
+        <span>ARIA-PRIME // SYNTHETIC LADY</span>
+        <span style="color:var(--green); font-size:10px;">● LIVE</span>
       </div>
       <div class="lady-stage">
-        <div class="hud-reticle"><span>CHASSIS: TITANIUM-X</span><span>SYNC: 99.9%</span></div>
-        <div class="holo-ring-outer"></div>
-        <div class="holo-ring-inner"></div>
-        <canvas id="avatarCanvas" width="375" height="440"></canvas>
-        <div class="holo-emitter"></div>
+        <div class="hud-reticle"><span>BIO-SKIN: V9.4</span><span>SYNC: 99.9%</span></div>
+        <div class="ring-g1"></div>
+        <div class="ring-g2"></div>
+        <div class="ring-g3"></div>
+        <div class="circle-portal">
+          <canvas id="avatarCanvas" width="320" height="320"></canvas>
+        </div>
       </div>
       <div class="core-status" id="orbState">STANDBY MODE</div>
       <div class="eq-bars" id="eqBars"></div>
       <div class="stat-grid">
         <div class="mini-stat"><span>DATE</span><strong id="dateShort">--/--</strong></div>
-        <div class="mini-stat"><span>VOCAL-SYNC</span><strong style="color:var(--green);">REALTIME</strong></div>
-        <div class="mini-stat"><span>ARMOR</span><strong style="color:var(--gold);">ACTIVE</strong></div>
+        <div class="mini-stat"><span>LIP-SYNC</span><strong style="color:var(--green);">NEURAL</strong></div>
+        <div class="mini-stat"><span>CORE</span><strong style="color:var(--gold);">OMEGA</strong></div>
       </div>
     </div>
     <div class="hud-box">
       <div class="hud-title"><span>LANGUAGE & VOICE MATRIX</span><span>GEMINI HD</span></div>
       <select id="voiceSelect">
-        <option value="aria">ARIA-X // Cybernetic Female</option>
+        <option value="aria">ARIA-PRIME // Realistic Female</option>
       </select>
       <select id="styleSelect" style="margin-top:8px;">
         <option value="hinglish">Hinglish (Mix Hindi + English)</option>
@@ -316,6 +328,7 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
     </div>
   </div>
 </div>
+
 <script>
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function() {});
@@ -355,7 +368,7 @@ function quickAsk(q) {
   sendMessage();
 }
 const eqContainer = document.getElementById("eqBars");
-const bars = [];
+const bars = new Array();
 for (let i = 0; i < 24; i++) {
   const b = document.createElement("div");
   b.className = "eq-bar";
@@ -370,8 +383,8 @@ function resizeBg() {
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);
-const nodes = [];
-for (let i = 0; i < 65; i++) {
+const nodes = new Array();
+for (let i = 0; i < 70; i++) {
   nodes.push({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
@@ -382,17 +395,17 @@ for (let i = 0; i < 65; i++) {
 function animBg() {
   bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
   for (let i = 0; i < nodes.length; i++) {
-    const a = nodes[i];
+    const a = nodes.at(i);
     a.x += a.vx;
     a.y += a.vy;
     if (a.x < 0 || a.x > bgCanvas.width) a.vx *= -1;
     if (a.y < 0 || a.y > bgCanvas.height) a.vy *= -1;
-    bgCtx.fillStyle = "rgba(0, 243, 255, 0.7)";
+    bgCtx.fillStyle = "rgba(0, 243, 255, 0.72)";
     bgCtx.beginPath();
     bgCtx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
     bgCtx.fill();
     for (let j = i + 1; j < nodes.length; j++) {
-      const b = nodes[j];
+      const b = nodes.at(j);
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
       if (dist < 130) {
         bgCtx.strokeStyle = "rgba(0, 243, 255, " + (0.18 * (1 - dist / 130)) + ")";
@@ -409,16 +422,19 @@ function animBg() {
 animBg();
 const avCanvas = document.getElementById("avatarCanvas");
 const avCtx = avCanvas.getContext("2d");
-function drawCyberLadyRobot() {
+let blinkProg = 0;
+let nextBlink = Date.now() + 2400;
+
+function drawHyperRealLadyRobot() {
   const w = avCanvas.width;
   const h = avCanvas.height;
   avCtx.clearRect(0, 0, w, h);
   if (isSpeaking && analyser && dataArray) {
     analyser.getByteFrequencyData(dataArray);
     let sum = 0;
-    for (let i = 2; i < 24; i++) sum += dataArray[i];
+    for (let i = 2; i < 24; i++) sum += dataArray.at(i);
     const avg = sum / 22;
-    const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 88));
+    const targetOpen = Math.min(1, Math.max(0, (avg - 16) / 86));
     mouthOpen += (targetOpen - mouthOpen) * 0.5;
   } else if (isSpeaking) {
     const t = Date.now() * 0.025;
@@ -434,172 +450,206 @@ function drawCyberLadyRobot() {
       b.style.height = "5px";
     }
   });
-  const hoverY = Math.sin(Date.now() * 0.0025) * 4;
-  const tilt = Math.sin(Date.now() * 0.0015) * 0.02;
+  if (Date.now() > nextBlink) {
+    blinkProg += 0.24;
+    if (blinkProg >= Math.PI) {
+      blinkProg = 0;
+      nextBlink = Date.now() + 2500 + Math.random() * 2400;
+    }
+  }
+  const lidClose = Math.sin(blinkProg);
+  const floatY = Math.sin(Date.now() * 0.0025) * 3;
+  const tilt = Math.sin(Date.now() * 0.0014) * 0.022;
   avCtx.save();
-  avCtx.translate(w / 2, hoverY + 10);
+  avCtx.translate(w / 2, h / 2 + floatY + 12);
   avCtx.rotate(tilt);
-  const finGrad = avCtx.createLinearGradient(0, 25, 0, 220);
-  finGrad.addColorStop(0, "#051428");
-  finGrad.addColorStop(1, "#0b2e59");
-  avCtx.fillStyle = finGrad;
+  // Back Hair / Sleek Dark Cyber Crown
+  const hairGrad = avCtx.createLinearGradient(0, -145, 0, 145);
+  hairGrad.addColorStop(0, "#05070d");
+  hairGrad.addColorStop(0.5, "#101829");
+  hairGrad.addColorStop(1, "#04060b");
+  avCtx.fillStyle = hairGrad;
   avCtx.beginPath();
-  avCtx.moveTo(0, 32);
-  avCtx.bezierCurveTo(-68, 42, -78, 120, -64, 210);
-  avCtx.lineTo(-42, 185);
-  avCtx.lineTo(42, 185);
-  avCtx.lineTo(64, 210);
-  avCtx.bezierCurveTo(78, 120, 68, 42, 0, 32);
+  avCtx.moveTo(0, -135);
+  avCtx.bezierCurveTo(-115, -135, -130, 20, -105, 150);
+  avCtx.lineTo(105, 150);
+  avCtx.bezierCurveTo(130, 20, 115, -135, 0, -135);
   avCtx.fill();
-  avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 1.6;
-  avCtx.stroke();
-  const armorGrad = avCtx.createLinearGradient(-115, 210, 115, 430);
-  armorGrad.addColorStop(0, "#0c223f");
-  armorGrad.addColorStop(0.5, "#1b497a");
-  armorGrad.addColorStop(1, "#061326");
-  avCtx.fillStyle = armorGrad;
+  // Cybernetic Titanium Neck & Collar
+  const neckGrad = avCtx.createLinearGradient(-45, 65, 45, 150);
+  neckGrad.addColorStop(0, "#122942");
+  neckGrad.addColorStop(0.5, "#3b6e9c");
+  neckGrad.addColorStop(1, "#0d1f33");
+  avCtx.fillStyle = neckGrad;
   avCtx.beginPath();
-  avCtx.moveTo(-34, 212);
-  avCtx.quadraticCurveTo(-105, 232, -122, 430);
-  avCtx.lineTo(122, 430);
-  avCtx.quadraticCurveTo(105, 232, 34, 212);
+  avCtx.moveTo(-36, 65);
+  avCtx.lineTo(-48, 150);
+  avCtx.lineTo(48, 150);
+  avCtx.lineTo(36, 65);
   avCtx.closePath();
   avCtx.fill();
   avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 2.2;
-  avCtx.stroke();
-  avCtx.strokeStyle = "#ffae00";
-  avCtx.lineWidth = 2;
+  avCtx.lineWidth = 1.6;
   avCtx.beginPath();
-  avCtx.moveTo(-64, 238);
-  avCtx.lineTo(0, 325);
-  avCtx.lineTo(64, 238);
+  avCtx.moveTo(-38, 92);
+  avCtx.quadraticCurveTo(0, 108, 38, 92);
+  avCtx.moveTo(-42, 114);
+  avCtx.quadraticCurveTo(0, 130, 42, 114);
   avCtx.stroke();
-  avCtx.fillStyle = "rgba(0, 243, 255, 0.3)";
-  avCtx.shadowColor = "#00f3ff";
-  avCtx.shadowBlur = 16;
+  // Hyper-Realistic Female Face (Porcelain Synthetic Skin + 3D Shading)
+  const skinGrad = avCtx.createRadialGradient(-15, -25, 12, 0, -5, 115);
+  skinGrad.addColorStop(0, "#ffe5d4");
+  skinGrad.addColorStop(0.55, "#f3c1a5");
+  skinGrad.addColorStop(0.85, "#d69474");
+  skinGrad.addColorStop(1, "#9c6249");
+  avCtx.fillStyle = skinGrad;
   avCtx.beginPath();
-  avCtx.arc(0, 282, 16, 0, Math.PI * 2);
+  avCtx.moveTo(0, -112);
+  avCtx.bezierCurveTo(72, -112, 82, -32, 68, 22);
+  avCtx.bezierCurveTo(54, 72, 22, 92, 0, 92);
+  avCtx.bezierCurveTo(-22, 92, -54, 72, -68, 22);
+  avCtx.bezierCurveTo(-82, -32, -72, -112, 0, -112);
   avCtx.fill();
-  avCtx.fillStyle = "#ffffff";
+  // Subtle Cybernetic Micro-Seams (Ex-Machina / Alita Style)
+  avCtx.strokeStyle = "rgba(0, 243, 255, 0.55)";
+  avCtx.lineWidth = 1.2;
   avCtx.beginPath();
-  avCtx.arc(0, 282, 6, 0, Math.PI * 2);
-  avCtx.fill();
-  avCtx.shadowBlur = 0;
-  avCtx.fillStyle = "#0b1d36";
-  avCtx.fillRect(-20, 175, 40, 44);
-  avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 1.4;
-  for (let ny = 184; ny <= 210; ny += 8) {
-    avCtx.beginPath();
-    avCtx.moveTo(-20, ny);
-    avCtx.lineTo(20, ny);
-    avCtx.stroke();
-  }
-  const faceGrad = avCtx.createLinearGradient(-50, 50, 50, 190);
-  faceGrad.addColorStop(0, "#d8f3ff");
-  faceGrad.addColorStop(0.5, "#8ecae6");
-  faceGrad.addColorStop(1, "#3a7ca5");
-  avCtx.fillStyle = faceGrad;
-  avCtx.beginPath();
-  avCtx.moveTo(0, 48);
-  avCtx.bezierCurveTo(48, 48, 54, 102, 44, 142);
-  avCtx.bezierCurveTo(35, 174, 15, 188, 0, 188);
-  avCtx.bezierCurveTo(-15, 188, -35, 174, -44, 142);
-  avCtx.bezierCurveTo(-54, 102, -48, 48, 0, 48);
-  avCtx.fill();
-  avCtx.strokeStyle = "#00f3ff";
-  avCtx.lineWidth = 2;
+  avCtx.moveTo(-71, -6);
+  avCtx.lineTo(-42, 18);
+  avCtx.lineTo(-26, 78);
+  avCtx.moveTo(71, -6);
+  avCtx.lineTo(42, 18);
+  avCtx.lineTo(26, 78);
+  avCtx.moveTo(-24, -108);
+  avCtx.lineTo(-14, -76);
+  avCtx.lineTo(14, -76);
+  avCtx.lineTo(24, -108);
   avCtx.stroke();
-  avCtx.strokeStyle = "rgba(4, 22, 48, 0.55)";
-  avCtx.lineWidth = 1.3;
+
+  // Soft Cheek Blush & 3D Specular Highlight
+  avCtx.fillStyle = "rgba(235, 105, 115, 0.22)";
   avCtx.beginPath();
-  avCtx.moveTo(-16, 52);
-  avCtx.lineTo(-10, 86);
-  avCtx.lineTo(10, 86);
-  avCtx.lineTo(16, 52);
-  avCtx.moveTo(-45, 130);
-  avCtx.lineTo(-24, 148);
-  avCtx.lineTo(-18, 178);
-  avCtx.moveTo(45, 130);
-  avCtx.lineTo(24, 148);
-  avCtx.lineTo(18, 178);
-  avCtx.stroke();
+  avCtx.ellipse(-38, 12, 18, 10, 0, 0, Math.PI * 2);
+  avCtx.ellipse(38, 12, 18, 10, 0, 0, Math.PI * 2);
+  avCtx.fill();
+  // Glowing Cyber Bindi / Neural Sensor on Forehead
   avCtx.fillStyle = "#00f3ff";
   avCtx.shadowColor = "#00f3ff";
   avCtx.shadowBlur = 12;
   avCtx.beginPath();
-  avCtx.moveTo(0, 62);
-  avCtx.lineTo(5, 71);
-  avCtx.lineTo(0, 80);
-  avCtx.lineTo(-5, 71);
-  avCtx.closePath();
+  avCtx.arc(0, -46, 3.4, 0, Math.PI * 2);
   avCtx.fill();
-  [-51, 51].forEach(function(earX) {
-    avCtx.fillStyle = "#091c36";
-    avCtx.beginPath();
-    avCtx.rect(earX - 5, 106, 10, 32);
-    avCtx.fill();
-    avCtx.strokeStyle = "#ffae00";
-    avCtx.lineWidth = 1.8;
-    avCtx.stroke();
-  });
-  [-21, 21].forEach(function(ex) {
-    avCtx.fillStyle = "#031024";
-    avCtx.beginPath();
-    avCtx.ellipse(ex, 112, 13, 6.5, ex < 0 ? -0.08 : 0.08, 0, Math.PI * 2);
-    avCtx.fill();
-    avCtx.fillStyle = "#00f3ff";
-    avCtx.shadowColor = "#00f3ff";
-    avCtx.shadowBlur = 15;
-    avCtx.beginPath();
-    avCtx.ellipse(ex, 112, 9.5, 3.8, ex < 0 ? -0.08 : 0.08, 0, Math.PI * 2);
-    avCtx.fill();
-    avCtx.fillStyle = "#ffffff";
-    avCtx.beginPath();
-    avCtx.arc(ex, 112, 2, 0, Math.PI * 2);
-    avCtx.fill();
-  });
   avCtx.shadowBlur = 0;
-  avCtx.strokeStyle = "rgba(4, 28, 58, 0.65)";
-  avCtx.lineWidth = 1.8;
+  // Realistic Sculpted Eyebrows
+  avCtx.strokeStyle = "#14161f";
+  avCtx.lineWidth = 3.4;
+  avCtx.lineCap = "round";
   avCtx.beginPath();
-  avCtx.moveTo(0, 112);
-  avCtx.lineTo(-2, 136);
-  avCtx.lineTo(3, 138);
+  avCtx.moveTo(-54, -36);
+  avCtx.quadraticCurveTo(-34, -46 - mouthOpen * 2.5, -16, -37);
+  avCtx.moveTo(54, -36);
+  avCtx.quadraticCurveTo(34, -46 - mouthOpen * 2.5, 16, -37);
   avCtx.stroke();
-  const my = 158;
-  const jawDrop = mouthOpen * 10;
-  const lipW = 16;
-  avCtx.fillStyle = "#041329";
+  // Hyper-Realistic Expressive Eyes with Glowing Cyan Iris
+  new Array(-34, 34).forEach(function(ex) {
+    avCtx.save();
+    avCtx.translate(ex, -18);
+    const openH = Math.max(0.6, 9.5 * (1 - lidClose));
+    avCtx.fillStyle = "#f8fbff";
+    avCtx.beginPath();
+    avCtx.ellipse(0, 0, 16, openH, 0, 0, Math.PI * 2);
+    avCtx.fill();
+    if (lidClose < 0.78) {
+      const irisGrad = avCtx.createRadialGradient(0, 0, 1, 0, 0, 7.5);
+      irisGrad.addColorStop(0, "#02182b");
+      irisGrad.addColorStop(0.45, "#00d4ff");
+      irisGrad.addColorStop(0.85, "#0066cc");
+      irisGrad.addColorStop(1, "#011224");
+      avCtx.fillStyle = irisGrad;
+      avCtx.beginPath();
+      avCtx.arc(0, 0, Math.min(7.5, openH), 0, Math.PI * 2);
+      avCtx.fill();
+      avCtx.fillStyle = "#020408";
+      avCtx.beginPath();
+      avCtx.arc(0, 0, Math.min(3.4, openH * 0.55), 0, Math.PI * 2);
+      avCtx.fill();
+      avCtx.fillStyle = "#ffffff";
+      avCtx.beginPath();
+      avCtx.arc(-2.6, -2.6, 2, 0, Math.PI * 2);
+      avCtx.arc(2.2, 1.8, 0.9, 0, Math.PI * 2);
+      avCtx.fill();
+    }
+    avCtx.strokeStyle = "#080a10";
+    avCtx.lineWidth = 3;
+    avCtx.beginPath();
+    avCtx.moveTo(-17, 1);
+    avCtx.quadraticCurveTo(0, -openH - 2.5, 17, 1);
+    avCtx.stroke();
+    avCtx.restore();
+  });
+  // Realistic Nose Shading
+  avCtx.strokeStyle = "rgba(150, 88, 60, 0.55)";
+  avCtx.lineWidth = 2.2;
   avCtx.beginPath();
-  avCtx.ellipse(0, my + jawDrop * 0.35, lipW, 3.5 + jawDrop * 0.7, 0, 0, Math.PI * 2);
-  avCtx.fill();
-  avCtx.strokeStyle = "#00f3ff";
-  avCtx.shadowColor = "#00f3ff";
-  avCtx.shadowBlur = isSpeaking ? 16 : 6;
-  avCtx.lineWidth = 2.4;
+  avCtx.moveTo(0, -16);
+  avCtx.lineTo(-3, 14);
+  avCtx.quadraticCurveTo(0, 18, 6, 14);
+  avCtx.stroke();
+  // Realistic Full Lips with Live Audio Lip-Sync
+  const my = 44;
+  const jawDrop = mouthOpen * 14;
+  const lipW = 23 - mouthOpen * 2.5;
+  if (mouthOpen > 0.04) {
+    avCtx.fillStyle = "#3b0912";
+    avCtx.beginPath();
+    avCtx.ellipse(0, my + jawDrop * 0.38, lipW - 3, jawDrop * 0.72, 0, 0, Math.PI * 2);
+    avCtx.fill();
+    if (mouthOpen > 0.25) {
+      avCtx.fillStyle = "#f7f5f2";
+      avCtx.beginPath();
+      avCtx.rect(-12, my - 0.5, 24, Math.min(4.5, jawDrop * 0.35));
+      avCtx.fill();
+    }
+    if (mouthOpen > 0.45) {
+      avCtx.fillStyle = "#cf5c6b";
+      avCtx.beginPath();
+      avCtx.ellipse(0, my + jawDrop * 0.62, 9.5, 4, 0, 0, Math.PI);
+      avCtx.fill();
+    }
+  }
+  avCtx.fillStyle = "#b83548";
   avCtx.beginPath();
   avCtx.moveTo(-lipW, my);
-  avCtx.quadraticCurveTo(-6, my - 5, 0, my - 2.5);
-  avCtx.quadraticCurveTo(6, my - 5, lipW, my);
-  avCtx.stroke();
+  avCtx.quadraticCurveTo(-9, my - 8, 0, my - 4.5);
+  avCtx.quadraticCurveTo(9, my - 8, lipW, my);
+  avCtx.quadraticCurveTo(0, my + 2, -lipW, my);
+  avCtx.fill();
+  avCtx.fillStyle = "#d1475b";
   avCtx.beginPath();
-  avCtx.moveTo(-lipW + 1, my + jawDrop * 0.15);
-  avCtx.quadraticCurveTo(0, my + 5 + jawDrop, lipW - 1, my + jawDrop * 0.15);
-  avCtx.stroke();
-  if (mouthOpen > 0.06) {
-    avCtx.fillStyle = "#00ff9d";
-    avCtx.beginPath();
-    avCtx.ellipse(0, my + jawDrop * 0.38, lipW * 0.65, Math.max(1.5, jawDrop * 0.35), 0, 0, Math.PI * 2);
-    avCtx.fill();
-  }
-  avCtx.shadowBlur = 0;
+  avCtx.moveTo(-lipW + 1.5, my + jawDrop * 0.15);
+  avCtx.quadraticCurveTo(0, my + 9.5 + jawDrop, lipW - 1.5, my + jawDrop * 0.15);
+  avCtx.quadraticCurveTo(0, my + 3.5 + jawDrop * 0.75, -lipW + 1.5, my + jawDrop * 0.15);
+  avCtx.fill();
+  // Glossy Lip Shine
+  avCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
+  avCtx.beginPath();
+  avCtx.ellipse(0, my + 4.5 + jawDrop * 0.6, 8, 1.8, 0, 0, Math.PI * 2);
+  avCtx.fill();
+  // Sleek Framing Front Hair Strands
+  avCtx.fillStyle = "#0a0d16";
+  avCtx.beginPath();
+  avCtx.moveTo(0, -118);
+  avCtx.bezierCurveTo(-76, -115, -88, -32, -74, 65);
+  avCtx.quadraticCurveTo(-84, -18, -54, -78);
+  avCtx.quadraticCurveTo(0, -98, 54, -78);
+  avCtx.quadraticCurveTo(84, -18, 74, 65);
+  avCtx.bezierCurveTo(88, -32, 76, -115, 0, -118);
+  avCtx.fill();
   avCtx.restore();
-  requestAnimationFrame(drawCyberLadyRobot);
+  requestAnimationFrame(drawHyperRealLadyRobot);
 }
-drawCyberLadyRobot();
+drawHyperRealLadyRobot();
+
 function updateClock() {
   const now = new Date();
   document.getElementById("clock").textContent = now.toLocaleTimeString("en-IN");
@@ -639,7 +689,7 @@ function saveHistory() {
 function loadHistory() {
   try {
     const raw = localStorage.getItem("jarvis_history");
-    const saved = raw ? JSON.parse(raw) : [];
+    const saved = raw ? JSON.parse(raw) : new Array();
     if (saved && saved.length > 0) {
       chat.innerHTML = "";
       saved.forEach(function(m) { addMessage(m.text, m.type); });
@@ -728,6 +778,7 @@ document.body.addEventListener("click", function() {
     speak(welcomeMsg);
   }
 }, { once: true });
+
 async function sendMessage() {
   const message = input.value.trim();
   if (!message) return;
@@ -812,8 +863,8 @@ document.getElementById("micBtn").onclick = function() {
   };
   recognition.onresult = function(event) {
     micBtn.classList.remove("mic-live");
-    const firstResult = event.results[0];
-    input.value = firstResult[0].transcript;
+    const firstResult = event.results.item(0);
+    input.value = firstResult.item(0).transcript;
     statusText.textContent = "VOICE RECEIVED";
     sendMessage();
   };
@@ -833,7 +884,7 @@ document.getElementById("micBtn").onclick = function() {
 };
 function renderNotes() {
   const raw = localStorage.getItem("jarvis_notes");
-  const notes = raw ? JSON.parse(raw) : [];
+  const notes = raw ? JSON.parse(raw) : new Array();
   const box = document.getElementById("notes");
   box.innerHTML = "";
   notes.forEach(function(note, index) {
@@ -857,7 +908,7 @@ document.getElementById("saveNoteBtn").onclick = function() {
   const value = noteInput.value.trim();
   if (!value) return;
   const raw = localStorage.getItem("jarvis_notes");
-  const notes = raw ? JSON.parse(raw) : [];
+  const notes = raw ? JSON.parse(raw) : new Array();
   notes.push(value);
   localStorage.setItem("jarvis_notes", JSON.stringify(notes));
   noteInput.value = "";
@@ -865,7 +916,7 @@ document.getElementById("saveNoteBtn").onclick = function() {
 };
 function renderTasks() {
   const raw = localStorage.getItem("jarvis_tasks");
-  const tasks = raw ? JSON.parse(raw) : [];
+  const tasks = raw ? JSON.parse(raw) : new Array();
   const box = document.getElementById("tasks");
   box.innerHTML = "";
   tasks.forEach(function(task, index) {
@@ -889,7 +940,7 @@ document.getElementById("addTaskBtn").onclick = function() {
   const value = taskInput.value.trim();
   if (!value) return;
   const raw = localStorage.getItem("jarvis_tasks");
-  const tasks = raw ? JSON.parse(raw) : [];
+  const tasks = raw ? JSON.parse(raw) : new Array();
   tasks.push(value);
   localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
   taskInput.value = "";
@@ -901,3 +952,4 @@ renderTasks();
 </script>
 </body>
 </html>
+
