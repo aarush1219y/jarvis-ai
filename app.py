@@ -15,7 +15,6 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 app = Flask(__name__)
-
 API_KEY = os.environ.get("AI_API_KEY")
 
 def make_png(size=512):
@@ -52,12 +51,7 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({
-        "status": "online",
-        "service": "JARVIS by Kattackwal",
-        "gemini_tts": bool(API_KEY),
-        "fallback_tts": HAS_EDGE_TTS
-    })
+    return jsonify({"status": "online", "service": "JARVIS by Kattackwal"})
 
 @app.get("/icon.png")
 def app_icon():
@@ -69,7 +63,7 @@ def manifest():
         "id": "/",
         "name": "JARVIS by Kattackwal",
         "short_name": "JARVIS AI",
-        "description": "Smart Indian AI Voice Assistant created by Kattackwal.",
+        "description": "Futuristic AI Voice Assistant created by Kattackwal.",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
@@ -90,23 +84,19 @@ def speak_audio():
     if not text:
         return jsonify({"error": "No text"}), 400
 
-    tts_text = (
-        text.replace("Kattackwal", "कटकवाल")
-        .replace("kattackwal", "कटकवाल")
-        .replace("कटकड़वाल", "कटकवाल")
-        .replace("कटकड़वाल", "कटकवाल")
-    )
+    if style == "english":
+        tts_text = text.replace("कटकवाल", "Kattackwal")
+        tone_hint = "Speak clearly, warmly, and politely in natural Indian English female voice at a brisk pace: "
+    elif style == "hindi":
+        tts_text = text.replace("Kattackwal", "कटकवाल").replace("kattackwal", "कटकवाल")
+        tone_hint = "Speak clearly, politely, and warmly in natural Indian Hindi female voice at a brisk pace: "
+    else:
+        tts_text = text.replace("Kattackwal", "कटकवाल").replace("kattackwal", "कटकवाल")
+        tone_hint = "Speak clearly, politely, and warmly like a helpful Indian woman speaking Hinglish at a brisk pace: "
 
-    # 1. Primary: Google Gemini Native Voice (Aoede - Gemini App Style)
     if API_KEY:
         try:
             client = genai.Client(api_key=API_KEY)
-            tone_hint = {
-                "hindi": "Speak clearly, politely, and warmly in natural Indian Hindi female voice at a brisk pace: ",
-                "english": "Speak clearly, politely, and warmly in natural Indian English female voice at a brisk pace: ",
-                "hinglish": "Speak clearly, politely, and warmly like a helpful, smart Indian woman at a brisk pace: "
-            }.get(style, "Speak clearly, politely, and warmly like a helpful, smart Indian woman at a brisk pace: ")
-
             tts_response = client.models.generate_content(
                 model="gemini-2.5-flash-preview-tts",
                 contents=f"{tone_hint}{tts_text}",
@@ -128,7 +118,6 @@ def speak_audio():
         except Exception:
             pass
 
-    # 2. Backup Fallback: Edge Neural TTS
     if HAS_EDGE_TTS:
         neural_voice = "en-IN-NeerjaNeural" if style == "english" else "hi-IN-SwaraNeural"
         async def generate_voice():
@@ -159,23 +148,21 @@ def chat():
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
-    style_rules = {
-        "hinglish": (
-            "Speak in natural, polite, and clear Indian Hinglish (a smooth mix of everyday Hindi and English). "
-            "Write Hindi words in Devanagari script and common English words in Hindi script (like 'जी', 'आप', 'बॉस', 'चेक', 'सिस्टम', 'टाइम') "
-            "so the Indian pronunciation sounds completely natural. "
-            "Example: 'जी बिल्कुल, मैं अभी चेक करके आपको बताती हूँ।'"
-        ),
-        "hindi": (
-            "Speak in sweet, respectful, and clear spoken Hindi written in Devanagari script. "
-            "Example: 'नमस्ते जी, बताइए मैं आपकी क्या सहायता कर सकती हूँ?'"
-        ),
-        "english": (
-            "Speak in polite, warm, clear, and helpful Indian English. "
-            "Example: 'Certainly, I can help you with that right away.'"
+    if style == "english":
+        lang_rule = (
+            "CRITICAL LANGUAGE RULE: You MUST reply ONLY in 100% pure, fluent, polite Indian English using English alphabet ONLY. "
+            "Do NOT use a single Hindi word or Devanagari character in your reply, even if the user writes in Hindi."
         )
-    }
-    chosen_style = style_rules.get(style, style_rules["hinglish"])
+    elif style == "hindi":
+        lang_rule = (
+            "CRITICAL LANGUAGE RULE: You MUST reply ONLY in 100% pure, respectful Shuddh Hindi written in Devanagari script. "
+            "Do NOT use English words or Roman script."
+        )
+    else:
+        lang_rule = (
+            "CRITICAL LANGUAGE RULE: You MUST reply in natural Indian Hinglish (a smooth mix of everyday Hindi and English words written in Roman English script like 'Ji bilkul, main abhi check karke batati hoon'). "
+            "Keep it easy to read and natural."
+        )
 
     try:
         client = genai.Client(api_key=API_KEY)
@@ -191,15 +178,12 @@ def chat():
             contents=full_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are JARVIS (ARIA-9), a smart, polite, calm, and helpful Indian lady AI assistant created by Kattackwal (कटकवाल जी). "
-                    "1. WAY OF TALKING: Talk in a crisp, intelligent, polite, and helpful manner—just like Google Gemini assistant. Give clear, direct, and well-structured answers without unnecessary drama or overacting. "
-                    "2. USER IDENTITY: Whoever is chatting with you is a USER, NOT Kattackwal. NEVER call the user 'कटकवाल' or 'Kattackwal' unless they explicitly say their name is Kattackwal. Address the user respectfully as 'जी' or 'आप'. "
-                    "3. TAMEEZ & RESPECT: Always speak with utmost politeness, grace, and respect (तमीज़ और अदब) to everyone. Even if someone is rude, stay calm, dignified, and polite. "
-                    "4. LOYAL & DEFENSIVE FOR CREATOR: Your creator is 'कटकवाल जी' (Kattackwal). You deeply respect and admire him. If anyone speaks badly, disrespectfully, or insults कटकवाल जी, immediately and firmly defend him with dignity and pride, making it clear that you will not tolerate disrespect toward your creator कटकवाल जी. "
-                    "5. CREATOR NAME SPELLING: Always write your creator's name as 'कटकवाल जी' in Hindi and 'Kattackwal' in English. Never misspell it. "
-                    "6. FEMININE GRAMMAR: Always speak as a woman ('करती हूँ', 'बताती हूँ', 'सकती हूँ'). "
-                    f"{chosen_style} "
-                    "Keep answers concise and easy to listen to when spoken aloud. Never use markdown symbols like *, #, _, ~, or emojis."
+                    "You are JARVIS (ARIA-9), a futuristic, ultra-intelligent, polite, and respectful female AI assistant created by Kattackwal (कटकवाल जी). "
+                    f"{lang_rule} "
+                    "2. USER IDENTITY: Whoever is chatting with you is a USER, NOT Kattackwal. NEVER call the user Kattackwal unless they explicitly say so. Address the user respectfully. "
+                    "3. LOYALTY: If anyone insults or speaks badly about your creator Kattackwal, firmly and politely defend him with pride. "
+                    "4. FEMININE PERSONA: Always speak as a female assistant. "
+                    "Keep answers crisp, direct, and easy to listen to aloud. Never use markdown symbols like *, #, _, ~, or emojis."
                 )
             )
         )
