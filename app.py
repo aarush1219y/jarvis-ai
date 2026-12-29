@@ -3,9 +3,13 @@ import io
 import zlib
 import struct
 import asyncio
+from functools import lru_cache
 from flask import Flask, jsonify, request, send_from_directory, send_file
 from google import genai
 from google.genai import types
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 try:
     import edge_tts
@@ -14,9 +18,12 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+limiter = Limiter(get_remote_address, app=app)
 
 API_KEY = os.environ.get("AI_API_KEY")
 
+@lru_cache(maxsize=1)
 def make_png(size=512):
     raw = bytearray()
     c = size // 2
@@ -61,8 +68,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#01040a",
-        "theme_color": "#00f3ff",
+        "background_color": "#ffffff",
+        "theme_color": "#000000",
         "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
     })
 
@@ -71,6 +78,7 @@ def service_worker():
     return 'self.addEventListener("fetch", e => e.respondWith(fetch(e.request)));', 200, {"Content-Type": "application/javascript"}
 
 @app.post("/speak")
+@limiter.limit("10 per minute")
 def speak_audio():
     if not HAS_EDGE_TTS:
         return jsonify({"error": "edge-tts not installed on server"}), 503
@@ -80,6 +88,8 @@ def speak_audio():
     style = (data.get("style") or "hinglish").lower()
     if not text:
         return jsonify({"error": "No text"}), 400
+    if len(text) > 4000:
+        return jsonify({"error": "Text bahut lamba hai."}), 400
 
     tts_text = (
         text.replace("Kattackwal", "कटकवाल")
@@ -119,9 +129,11 @@ def speak_audio():
         audio_stream = asyncio.run(generate_voice())
         return send_file(audio_stream, mimetype="audio/mpeg")
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app.logger.exception("TTS error")
+        return jsonify({"error": "Awaaz nahi ban payi."}), 500
 
 @app.post("/chat")
+@limiter.limit("10 per minute")
 def chat():
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
@@ -130,6 +142,8 @@ def chat():
 
     if not message:
         return jsonify({"error": "Please enter a message."}), 400
+    if len(message) > 2000:
+        return jsonify({"error": "Message bahut lamba hai."}), 400
     if not API_KEY:
         return jsonify({"error": "Render mein AI_API_KEY set nahi hai!"}), 500
 
@@ -186,7 +200,8 @@ def chat():
         reply = response.text.replace("कटकड़वाल", "कटकवाल").replace("कटकड़वाल", "कटकवाल")
         return jsonify({"reply": reply, "response": reply, "message": reply})
     except Exception as e:
-        return jsonify({"error": f"Gemini Error: {str(e)}"}), 500
+        app.logger.exception("Gemini error")
+        return jsonify({"error": "AI se jawab nahi mila, thodi der baad try karein."}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "10000"))
