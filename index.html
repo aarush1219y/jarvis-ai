@@ -182,21 +182,6 @@ button.mic-live { background: linear-gradient(135deg, #ff0055, #ff5500); color: 
 }
 .mini-stat span { display: block; font-size: 10px; color: #7ce8ff; font-family: 'Orbitron'; }
 .mini-stat strong { font-size: 14px; color: var(--cyan); font-family: 'Orbitron'; }
-.modal-overlay {
-  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(1, 3, 8, 0.85); backdrop-filter: blur(8px);
-  z-index: 1000; align-items: center; justify-content: center; padding: 16px;
-}
-.modal-box {
-  max-width: 440px; width: 100%; background: rgba(4, 16, 36, 0.96);
-  border: 1px solid var(--cyan); border-radius: 12px; padding: 22px;
-  box-shadow: 0 0 40px rgba(0, 243, 255, 0.35);
-}
-.modal-box h3 { font-family: 'Orbitron', sans-serif; color: var(--gold); font-size: 15px; margin-bottom: 12px; }
-.modal-box .step-card {
-  background: rgba(0, 243, 255, 0.08); border-left: 3px solid var(--cyan);
-  padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; line-height: 1.5;
-}
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -298,8 +283,6 @@ if ("serviceWorker" in navigator) {
 }
 let deferredPrompt = null;
 const installBtn = document.getElementById("installAppBtn");
-const installModal = document.getElementById("installModal");
-document.getElementById("closeModalBtn").onclick = function() { installModal.style.display = "none"; };
 window.addEventListener("beforeinstallprompt", function(e) {
   e.preventDefault();
   deferredPrompt = e;
@@ -312,7 +295,7 @@ installBtn.addEventListener("click", async function() {
     if (choice.outcome === "accepted") installBtn.textContent = "✅ APP INSTALLED";
     deferredPrompt = null;
   } else {
-    installModal.style.display = "flex";
+    alert("Install ke liye Chrome ke 3 dots (⋮) par tap karke 'Install app' ya 'Add to Home screen' dabayein ji!");
   }
 });
 const chat = document.getElementById("chat");
@@ -329,7 +312,7 @@ let analyser = null;
 let dataArray = null;
 const welcomeMsg = "नमस्ते जी! मुझे कटकवाल जी ने बनाया है। बताइए, मैं आपकी क्या मदद कर सकती हूँ?";
 const eqContainer = document.getElementById("eqBars");
-const bars = new Array();
+const bars = [];
 for (let i = 0; i < 18; i++) {
   const b = document.createElement("div");
   b.className = "eq-bar";
@@ -344,7 +327,7 @@ function resizeBg() {
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);
-const stars = new Array();
+const stars = [];
 for (let i = 0; i < 95; i++) {
   stars.push({
     x: Math.random() * window.innerWidth,
@@ -655,7 +638,7 @@ function saveHistory() {
 function loadHistory() {
   try {
     const raw = localStorage.getItem("jarvis_history");
-    const saved = raw ? JSON.parse(raw) : new Array();
+    const saved = raw ? JSON.parse(raw) : [];
     if (saved && saved.length > 0) {
       chat.innerHTML = "";
       saved.forEach(function(m) { addMessage(m.text, m.type); });
@@ -795,7 +778,6 @@ document.getElementById("voiceToggle").onclick = function() {
   if (!speechEnabled) stopAudio();
 };
 document.getElementById("stopVoiceBtn").onclick = stopAudio;
-Use code with caution.
 document.getElementById("clearBtn").onclick = function() {
 if (!confirm("Clear all chat history?")) return;
 stopAudio();
@@ -824,8 +806,8 @@ micBtn.classList.add("mic-live");
 };
 recognition.onresult = function(event) {
 micBtn.classList.remove("mic-live");
-const firstResult = event.results.item(0);
-input.value = firstResult.item(0).transcript;
+const firstResult = event.results[0];
+input.value = firstResult[0].transcript;
 statusText.textContent = "VOICE RECEIVED";
 sendMessage();
 };
@@ -845,7 +827,7 @@ recognition.start();
 };
 function renderNotes() {
 const raw = localStorage.getItem("jarvis_notes");
-const notes = raw ? JSON.parse(raw) : new Array();
+const notes = raw ? JSON.parse(raw) : [];
 const box = document.getElementById("notes");
 box.innerHTML = "";
 notes.forEach(function(note, index) {
@@ -869,7 +851,7 @@ const noteInput = document.getElementById("noteInput");
 const value = noteInput.value.trim();
 if (!value) return;
 const raw = localStorage.getItem("jarvis_notes");
-const notes = raw ? JSON.parse(raw) : new Array();
+const notes = raw ? JSON.parse(raw) : [];
 notes.push(value);
 localStorage.setItem("jarvis_notes", JSON.stringify(notes));
 noteInput.value = "";
@@ -877,7 +859,7 @@ renderNotes();
 };
 function renderTasks() {
 const raw = localStorage.getItem("jarvis_tasks");
-const tasks = raw ? JSON.parse(raw) : new Array();
+const tasks = raw ? JSON.parse(raw) : [];
 const box = document.getElementById("tasks");
 box.innerHTML = "";
 tasks.forEach(function(task, index) {
@@ -901,7 +883,7 @@ const taskInput = document.getElementById("taskInput");
 const value = taskInput.value.trim();
 if (!value) return;
 const raw = localStorage.getItem("jarvis_tasks");
-const tasks = raw ? JSON.parse(raw) : new Array();
+const tasks = raw ? JSON.parse(raw) : [];
 tasks.push(value);
 localStorage.setItem("jarvis_tasks", JSON.stringify(tasks));
 taskInput.value = "";
