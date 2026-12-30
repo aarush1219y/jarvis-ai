@@ -7,14 +7,24 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta name="theme-color" content="#131314">
+<meta name="theme-color" content="#ffffff">
 <style>
 :root {
-  --bg: #131314;
-  --surface: #1e1f20;
-  --surface-hover: #282a2c;
-  --border: #333537;
-  --text: #e3e3e3;
+  --bg: #ffffff;
+  --surface: #f0f4f9;
+  --surface-hover: #e4e9f0;
+  --user-bubble: #e9eef6;
+  --border: #dfe3e8;
+  --text: #1f1f1f;
+  --muted: #5f6368;
+}
+body.dark {
+  --bg: #000000;
+  --surface: #16181a;
+  --surface-hover: #222528;
+  --user-bubble: #1f2225;
+  --border: #2c2f33;
+  --text: #f1f3f4;
   --muted: #9aa0a6;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,6 +36,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: background-color 0.2s, color 0.2s;
 }
 header {
   display: flex;
@@ -33,14 +44,14 @@ header {
   align-items: center;
   padding: 14px 22px;
   background: var(--bg);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 .brand {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.3px;
 }
@@ -81,8 +92,6 @@ header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  scrollbar-width: thin;
-  scrollbar-color: #3c4043 transparent;
 }
 .chat-container {
   width: 100%;
@@ -92,7 +101,7 @@ header {
   gap: 22px;
 }
 .hero-greeting {
-  margin: 4vh 0 10px;
+  margin: 5vh 0 10px;
   text-align: left;
 }
 .hero-greeting h2 {
@@ -112,11 +121,11 @@ header {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .sug-card {
   background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
   padding: 12px 16px;
   border-radius: 16px;
   font-size: 14px;
@@ -125,7 +134,8 @@ header {
   transition: background 0.2s;
 }
 .sug-card:hover { background: var(--surface-hover); }
-  .msg-row {
+
+.msg-row {
   display: flex;
   width: 100%;
   animation: fadeUp 0.22s ease;
@@ -133,8 +143,8 @@ header {
 .msg-row.user { justify-content: flex-end; }
 .msg-row.bot { justify-content: flex-start; gap: 14px; align-items: flex-start; }
 .user-bubble {
-  background: #282a2c;
-  color: #e3e3e3;
+  background: var(--user-bubble);
+  color: var(--text);
   padding: 12px 18px;
   border-radius: 22px 22px 6px 22px;
   max-width: 80%;
@@ -164,7 +174,7 @@ header {
   min-width: 0;
 }
 .bot-text {
-  color: #e3e3e3;
+  color: var(--text);
   font-size: 16px;
   line-height: 1.68;
   white-space: pre-wrap;
@@ -207,8 +217,7 @@ header {
   transition: border-color 0.2s, background 0.2s;
 }
 .input-pill:focus-within {
-  background: #242628;
-  border-color: #5f6368;
+  border-color: #4285F4;
 }
 .input-pill input {
   flex: 1;
@@ -220,9 +229,9 @@ header {
   min-width: 0;
 }
 .lang-select {
-  background: #282a2c;
-  color: #c4c7c5;
-  border: 1px solid #3c4043;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 6px 10px;
   font-size: 12px;
@@ -244,18 +253,18 @@ header {
   flex-shrink: 0;
   transition: background 0.2s;
 }
-.circle-btn:hover { background: #333537; }
+.circle-btn:hover { background: var(--surface-hover); }
 .circle-btn.mic-live {
   background: #ea4335;
   color: #fff;
   animation: pulseGlow 0.9s infinite alternate;
 }
 .send-btn {
-  background: #e3e3e3;
-  color: #131314;
+  background: #1a73e8;
+  color: #ffffff;
   font-weight: 700;
 }
-.send-btn:hover { background: #ffffff; }
+.send-btn:hover { background: #1557b0; }
 .disclaimer {
   font-size: 11px;
   color: var(--muted);
@@ -279,6 +288,7 @@ header {
 }
 </style>
 </head>
+
 <body>
 <header>
   <div class="brand">
@@ -288,9 +298,10 @@ header {
     <span class="by-tag">by Kattackwal</span>
   </div>
   <div class="header-actions">
-    <button class="pill-btn" id="installAppBtn" type="button">Install App</button>
-    <button class="pill-btn" id="voiceToggle" type="button">🔊 Voice: On</button>
-    <button class="pill-btn" id="clearBtn" type="button">+ New Chat</button>
+    <button class="pill-btn" id="themeBtn" type="button">🌙 Dark</button>
+    <button class="pill-btn" id="installAppBtn" type="button">Install</button>
+    <button class="pill-btn" id="voiceToggle" type="button">🔊 On</button>
+    <button class="pill-btn" id="clearBtn" type="button">+ New</button>
   </div>
 </header>
 
@@ -323,7 +334,25 @@ header {
   </div>
   <div class="disclaimer" id="status">JARVIS by Kattackwal • Ready</div>
 </div>
+
 <script>
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(mode) {
+  if (mode === "dark") {
+    document.body.classList.add("dark");
+    themeBtn.textContent = "☀️ White";
+  } else {
+    document.body.classList.remove("dark");
+    themeBtn.textContent = "🌙 Black";
+  }
+  localStorage.setItem("jarvis_theme", mode);
+}
+applyTheme(localStorage.getItem("jarvis_theme") || "white");
+themeBtn.onclick = function() {
+  const isDark = document.body.classList.contains("dark");
+  applyTheme(isDark ? "white" : "dark");
+};
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function() {});
 }
@@ -332,7 +361,7 @@ const installBtn = document.getElementById("installAppBtn");
 window.addEventListener("beforeinstallprompt", function(e) {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.textContent = "📲 Install App";
+  installBtn.textContent = "📲 Install";
 });
 installBtn.addEventListener("click", async function() {
   if (deferredPrompt) {
@@ -554,7 +583,7 @@ input.onkeypress = function(e) { if (e.key === "Enter") sendMessage(); };
 
 document.getElementById("voiceToggle").onclick = function() {
   speechEnabled = !speechEnabled;
-  document.getElementById("voiceToggle").textContent = speechEnabled ? "🔊 Voice: On" : "🔇 Voice: Off";
+  document.getElementById("voiceToggle").textContent = speechEnabled ? "🔊 On" : "🔇 Off";
   if (!speechEnabled) stopAudio();
 };
 
