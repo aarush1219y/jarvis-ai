@@ -11,8 +11,10 @@
 <style>
 :root {
   --bg: #ffffff;
+  --sidebar-bg: #f8fafd;
   --surface: #f0f4f9;
   --surface-hover: #e4e9f0;
+  --active-pill: #dde3ea;
   --user-bubble: #e9eef6;
   --border: #dfe3e8;
   --text: #1f1f1f;
@@ -20,10 +22,12 @@
 }
 body.dark {
   --bg: #000000;
+  --sidebar-bg: #0d0e10;
   --surface: #16181a;
   --surface-hover: #222528;
+  --active-pill: #282a2c;
   --user-bubble: #1f2225;
-  --border: #2c2f33;
+  --border: #26282b;
   --text: #f1f3f4;
   --muted: #9aa0a6;
 }
@@ -34,24 +38,38 @@ body {
   font-family: 'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   height: 100dvh;
   display: flex;
-  flex-direction: column;
   overflow: hidden;
   transition: background-color 0.2s, color 0.2s;
 }
-header {
+.sidebar {
+  width: 272px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 12px;
+  flex-shrink: 0;
+  transition: width 0.22s ease, transform 0.22s ease;
+  z-index: 50;
+}
+.sidebar.collapsed {
+  width: 0;
+  padding: 14px 0;
+  overflow: hidden;
+  border-right: none;
+}
+.sb-top-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 22px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
+  padding: 4px 8px 14px;
 }
-.brand {
+.brand-logo {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 22px;
+  gap: 6px;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.3px;
 }
@@ -62,11 +80,135 @@ header {
 .g-i { color: #34A853; }
 .g-s { color: #EA4335; }
 .by-tag {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   background: linear-gradient(90deg, #4285F4, #9b72cb, #d96570);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+.sb-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sb-menu-item:hover { background: var(--surface-hover); }
+.sb-search-box {
+  display: none;
+  margin: 4px 6px 8px;
+}
+.sb-search-box input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.sb-section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 14px 12px 6px;
+}
+.sb-scroll {
+  flex: 1;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+.thread-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 22px;
+  font-size: 13.5px;
+  color: var(--text);
+  cursor: pointer;
+  margin-bottom: 2px;
+  gap: 6px;
+}
+.thread-item:hover { background: var(--surface-hover); }
+.thread-item.active {
+  background: var(--active-pill);
+  font-weight: 600;
+}
+.thread-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.del-thread {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.6;
+}
+.del-thread:hover { opacity: 1; color: #ea4335; }
+.sb-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  position: relative;
+}
+.settings-popup {
+  display: none;
+  position: absolute;
+  bottom: 52px;
+  left: 6px;
+  right: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  z-index: 60;
+}
+.settings-popup.open { display: block; }
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100dvh;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .header-actions {
   display: flex;
@@ -88,7 +230,7 @@ header {
 .main-wrap {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 16px 12px;
+  padding: 16px 16px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -113,7 +255,7 @@ header {
   -webkit-text-fill-color: transparent;
 }
 .hero-greeting p {
-  font-size: clamp(18px, 3vw, 24px);
+  font-size: clamp(17px, 3vw, 22px);
   color: var(--muted);
   margin-top: 6px;
 }
@@ -126,15 +268,14 @@ header {
 .sug-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 12px 16px;
+  padding: 11px 15px;
   border-radius: 16px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--text);
   cursor: pointer;
   transition: background 0.2s;
 }
 .sug-card:hover { background: var(--surface-hover); }
-
 .msg-row {
   display: flex;
   width: 100%;
@@ -148,7 +289,7 @@ header {
   padding: 12px 18px;
   border-radius: 22px 22px 6px 22px;
   max-width: 80%;
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -169,13 +310,10 @@ header {
 .bot-avatar.speaking {
   animation: pulseGlow 1s infinite alternate;
 }
-.bot-body {
-  flex: 1;
-  min-width: 0;
-}
+.bot-body { flex: 1; min-width: 0; }
 .bot-text {
   color: var(--text);
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.68;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -197,7 +335,7 @@ header {
 .tool-icon:hover { background: var(--surface); color: var(--text); }
 .dock-area {
   width: 100%;
-  padding: 10px 16px 16px;
+  padding: 10px 16px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -214,17 +352,14 @@ header {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: border-color 0.2s, background 0.2s;
 }
-.input-pill:focus-within {
-  border-color: #4285F4;
-}
+.input-pill:focus-within { border-color: #4285F4; }
 .input-pill input {
   flex: 1;
   background: transparent;
   border: none;
   color: var(--text);
-  font-size: 16px;
+  font-size: 15.5px;
   outline: none;
   min-width: 0;
 }
@@ -251,7 +386,6 @@ header {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.2s;
 }
 .circle-btn:hover { background: var(--surface-hover); }
 .circle-btn.mic-live {
@@ -259,11 +393,7 @@ header {
   color: #fff;
   animation: pulseGlow 0.9s infinite alternate;
 }
-.send-btn {
-  background: #1a73e8;
-  color: #ffffff;
-  font-weight: 700;
-}
+.send-btn { background: #1a73e8; color: #ffffff; font-weight: 700; }
 .send-btn:hover { background: #1557b0; }
 .disclaimer {
   font-size: 11px;
@@ -279,79 +409,158 @@ header {
   from { transform: scale(1); box-shadow: 0 0 6px rgba(66, 133, 244, 0.5); }
   to { transform: scale(1.12); box-shadow: 0 0 18px rgba(155, 114, 203, 0.95); }
 }
-@media (max-width: 600px) {
-  header { padding: 12px 14px; }
-  .brand { font-size: 18px; }
-  .by-tag { font-size: 12px; }
-  .user-bubble { max-width: 88%; }
-  .lang-select { max-width: 86px; padding: 5px 6px; font-size: 11px; }
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.25);
+  }
+  .sidebar.collapsed {
+    transform: translateX(-100%);
+    width: 272px;
+  }
 }
 </style>
 </head>
-
 <body>
-<header>
-  <div class="brand">
-    <span>
-      <span class="g-j">J</span><span class="g-a">A</span><span class="g-r">R</span><span class="g-v">V</span><span class="g-i">I</span><span class="g-s">S</span>
-    </span>
-    <span class="by-tag">by Kattackwal</span>
-  </div>
-  <div class="header-actions">
-    <button class="pill-btn" id="themeBtn" type="button">🌙 Dark</button>
-    <button class="pill-btn" id="installAppBtn" type="button">Install</button>
-    <button class="pill-btn" id="voiceToggle" type="button">🔊 On</button>
-    <button class="pill-btn" id="clearBtn" type="button">+ New</button>
-  </div>
-</header>
+<aside class="sidebar" id="sidebar">
+  <div style="display:flex; flex-direction:column; flex:1; min-height:0;">
+    <div class="sb-top-row">
+      <div class="brand-logo">
+        <span>
+          <span class="g-j">J</span><span class="g-a">A</span><span class="g-r">R</span><span class="g-v">V</span><span class="g-i">I</span><span class="g-s">S</span>
+        </span>
+        <span class="by-tag">by Kattackwal</span>
+      </div>
+      <button class="icon-btn" id="closeSidebarBtn" type="button" title="Toggle Sidebar">◫</button>
+    </div>
 
-<div class="main-wrap" id="scrollArea">
-  <div class="chat-container" id="chat">
-    <div class="hero-greeting" id="heroBox">
-      <h2>Namaste ji,</h2>
-      <p>Main JARVIS hoon — Kattackwal ji dwara banayi gayi. Aaj main aapki kya madad kar sakti hoon?</p>
-      <div class="suggestion-row">
-        <div class="sug-card" onclick="quickAsk('Tumhe kisne banaya hai?')">✨ Tumhe kisne banaya hai?</div>
-        <div class="sug-card" onclick="quickAsk('Aaj ka samay aur tarikh kya hai?')">🕒 Aaj ka samay aur tarikh</div>
-        <div class="sug-card" onclick="quickAsk('Mujhe ek motivational vichar sunao')">🔥 Motivational vichar</div>
-        <div class="sug-card" onclick="quickAsk('Explain quantum computing in simple words')">💡 Kuch naya samjhao</div>
+    <div class="sb-menu-item" id="newThreadBtn">
+      <span>📝</span>
+      <span>New thread</span>
+    </div>
+
+    <div class="sb-menu-item" id="toggleSearchBtn">
+      <span>🔍</span>
+      <span>Search threads</span>
+    </div>
+    <div class="sb-search-box" id="searchBox">
+      <input id="threadSearchInput" placeholder="Search recent chats..." autocomplete="off">
+    </div>
+
+    <div class="sb-section-label">Notebooks</div>
+    <div class="sb-menu-item" id="addNotebookBtn">
+      <span>+</span>
+      <span>Add notebook</span>
+    </div>
+    <div id="notebookList"></div>
+
+    <div class="sb-section-label">Recent</div>
+    <div class="sb-scroll" id="recentList"></div>
+  </div>
+
+  <div class="sb-footer">
+    <div class="settings-popup" id="settingsPopup">
+      <div class="sb-menu-item" id="themeBtn">🌙 Switch to Black</div>
+      <div class="sb-menu-item" id="voiceToggle">🔊 Voice: On</div>
+      <div class="sb-menu-item" id="installAppBtn">📲 Install App</div>
+    </div>
+    <div class="sb-menu-item" id="settingsBtn">
+      <span>⚙️</span>
+      <span>Settings</span>
+    </div>
+  </div>
+</aside>
+
+<div class="workspace">
+  <header>
+    <div class="header-left">
+      <button class="icon-btn" id="openSidebarBtn" type="button" title="Open Sidebar">◫</button>
+      <div class="brand-logo" id="topBrand" style="display:none;">
+        <span>
+          <span class="g-j">J</span><span class="g-a">A</span><span class="g-r">R</span><span class="g-v">V</span><span class="g-i">I</span><span class="g-s">S</span>
+        </span>
+        <span class="by-tag">by Kattackwal</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" id="quickThemeBtn" type="button">🌙 Black</button>
+      <button class="pill-btn" id="quickNewBtn" type="button">+ New thread</button>
+    </div>
+  </header>
+
+  <div class="main-wrap" id="scrollArea">
+    <div class="chat-container" id="chat">
+      <div class="hero-greeting" id="heroBox">
+        <h2>Namaste ji,</h2>
+        <p>Main JARVIS hoon — Kattackwal ji dwara banayi gayi. Aaj main aapki kya madad kar sakti hoon?</p>
+        <div class="suggestion-row">
+          <div class="sug-card" onclick="quickAsk('Tumhe kisne banaya hai?')">✨ Tumhe kisne banaya hai?</div>
+          <div class="sug-card" onclick="quickAsk('Aaj ka samay aur tarikh kya hai?')">🕒 Aaj ka samay aur tarikh</div>
+          <div class="sug-card" onclick="quickAsk('Mujhe ek motivational vichar sunao')">🔥 Motivational vichar</div>
+          <div class="sug-card" onclick="quickAsk('Explain quantum computing in simple words')">💡 Kuch naya samjhao</div>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="dock-area">
-  <div class="input-pill">
-    <input id="message" placeholder="Ask JARVIS anything..." autocomplete="off">
-    <select class="lang-select" id="styleSelect" title="Reply Language">
-      <option value="hinglish">Hinglish</option>
-      <option value="hindi">Hindi</option>
-      <option value="english">English</option>
-    </select>
-    <button class="circle-btn" id="micBtn" type="button" title="Voice Input">🎤</button>
-    <button class="circle-btn" id="stopVoiceBtn" type="button" title="Stop Speaking">⏹</button>
-    <button class="circle-btn send-btn" id="sendBtn" type="button" title="Send">➤</button>
+  <div class="dock-area">
+    <div class="input-pill">
+      <input id="message" placeholder="Ask JARVIS anything..." autocomplete="off">
+      <select class="lang-select" id="styleSelect" title="Reply Language">
+        <option value="hinglish">Hinglish</option>
+        <option value="hindi">Hindi</option>
+        <option value="english">English</option>
+      </select>
+      <button class="circle-btn" id="micBtn" type="button" title="Voice Input">🎤</button>
+      <button class="circle-btn" id="stopVoiceBtn" type="button" title="Stop Speaking">⏹</button>
+      <button class="circle-btn send-btn" id="sendBtn" type="button" title="Send">➤</button>
+    </div>
+    <div class="disclaimer" id="status">JARVIS by Kattackwal • Ready</div>
   </div>
-  <div class="disclaimer" id="status">JARVIS by Kattackwal • Ready</div>
 </div>
-
 <script>
+const sidebar = document.getElementById("sidebar");
+const topBrand = document.getElementById("topBrand");
+function setSidebarState(collapsed) {
+  sidebar.classList.toggle("collapsed", collapsed);
+  topBrand.style.display = collapsed ? "flex" : "none";
+}
+if (window.innerWidth <= 768) setSidebarState(true);
+document.getElementById("closeSidebarBtn").onclick = function() { setSidebarState(true); };
+document.getElementById("openSidebarBtn").onclick = function() {
+  setSidebarState(!sidebar.classList.contains("collapsed"));
+};
+
+const settingsPopup = document.getElementById("settingsPopup");
+document.getElementById("settingsBtn").onclick = function(e) {
+  e.stopPropagation();
+  settingsPopup.classList.toggle("open");
+};
+document.addEventListener("click", function() { settingsPopup.classList.remove("open"); });
+
 const themeBtn = document.getElementById("themeBtn");
+const quickThemeBtn = document.getElementById("quickThemeBtn");
 function applyTheme(mode) {
   if (mode === "dark") {
     document.body.classList.add("dark");
-    themeBtn.textContent = "☀️ White";
+    themeBtn.textContent = "☀️ Switch to White";
+    quickThemeBtn.textContent = "☀️ White";
   } else {
     document.body.classList.remove("dark");
-    themeBtn.textContent = "🌙 Black";
+    themeBtn.textContent = "🌙 Switch to Black";
+    quickThemeBtn.textContent = "🌙 Black";
   }
   localStorage.setItem("jarvis_theme", mode);
 }
 applyTheme(localStorage.getItem("jarvis_theme") || "white");
-themeBtn.onclick = function() {
-  const isDark = document.body.classList.contains("dark");
-  applyTheme(isDark ? "white" : "dark");
-};
+function toggleTheme() {
+  applyTheme(document.body.classList.contains("dark") ? "white" : "dark");
+}
+themeBtn.onclick = toggleTheme;
+quickThemeBtn.onclick = toggleTheme;
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function() {});
@@ -361,19 +570,93 @@ const installBtn = document.getElementById("installAppBtn");
 window.addEventListener("beforeinstallprompt", function(e) {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.textContent = "📲 Install";
 });
 installBtn.addEventListener("click", async function() {
   if (deferredPrompt) {
     deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    if (choice.outcome === "accepted") installBtn.textContent = "✓ Installed";
+    await deferredPrompt.userChoice;
     deferredPrompt = null;
   } else {
     alert("Install karne ke liye browser ke 3 dots (⋮) par click karke 'Install app' ya 'Add to Home screen' chunein ji!");
   }
 });
 
+let threads = JSON.parse(localStorage.getItem("jarvis_threads") || "[]");
+let activeThreadId = localStorage.getItem("jarvis_active_thread") || "";
+let notebooks = JSON.parse(localStorage.getItem("jarvis_notebooks") || '["Untitled notebook"]');
+
+function saveAllThreads() {
+  localStorage.setItem("jarvis_threads", JSON.stringify(threads));
+  localStorage.setItem("jarvis_active_thread", activeThreadId);
+}
+
+function renderNotebooks() {
+  const box = document.getElementById("notebookList");
+  box.innerHTML = "";
+  notebooks.forEach(function(nb, idx) {
+    const item = document.createElement("div");
+    item.className = "thread-item";
+    const span = document.createElement("span");
+    span.className = "thread-title";
+    span.textContent = "📓 " + nb;
+    span.onclick = function() {
+      const val = prompt("Notebook note likhein (" + nb + "):", localStorage.getItem("nb_data_" + idx) || "");
+      if (val !== null) localStorage.setItem("nb_data_" + idx, val);
+    };
+    item.appendChild(span);
+    box.appendChild(item);
+  });
+}
+renderNotebooks();
+
+document.getElementById("addNotebookBtn").onclick = function() {
+  const name = prompt("Nayi Notebook ka naam likhein:", "My Notebook " + (notebooks.length + 1));
+  if (!name || !name.trim()) return;
+  notebooks.push(name.trim());
+  localStorage.setItem("jarvis_notebooks", JSON.stringify(notebooks));
+  renderNotebooks();
+};
+
+document.getElementById("toggleSearchBtn").onclick = function() {
+  const sb = document.getElementById("searchBox");
+  sb.style.display = sb.style.display === "block" ? "none" : "block";
+  if (sb.style.display === "block") document.getElementById("threadSearchInput").focus();
+};
+
+document.getElementById("threadSearchInput").oninput = function(e) {
+  renderRecentList(e.target.value.trim().toLowerCase());
+};
+
+function renderRecentList(filterText) {
+  const list = document.getElementById("recentList");
+  list.innerHTML = "";
+  const q = filterText || "";
+  threads.forEach(function(t) {
+    if (q && !t.title.toLowerCase().includes(q)) return;
+    const item = document.createElement("div");
+    item.className = "thread-item" + (t.id === activeThreadId ? " active" : "");
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "thread-title";
+    titleSpan.textContent = t.title;
+    titleSpan.onclick = function() {
+      loadThread(t.id);
+      if (window.innerWidth <= 768) setSidebarState(true);
+    };
+    const delBtn = document.createElement("button");
+    delBtn.className = "del-thread";
+    delBtn.textContent = "×";
+    delBtn.onclick = function(ev) {
+      ev.stopPropagation();
+      threads = threads.filter(function(x) { return x.id !== t.id; });
+      if (activeThreadId === t.id) activeThreadId = threads.length ? threads[0].id : "";
+      saveAllThreads();
+      if (activeThreadId) loadThread(activeThreadId);
+      else startNewThread();
+    };
+    item.append(titleSpan, delBtn);
+    list.appendChild(item);
+  });
+}
 const chat = document.getElementById("chat");
 const scrollArea = document.getElementById("scrollArea");
 const input = document.getElementById("message");
@@ -385,18 +668,51 @@ let activeAvatar = null;
 
 const welcomeMsg = "Namaste ji! Mujhe Kattackwal ji ne banaya hai. Bataiye, main aapki kya madad kar sakti hoon?";
 
+function showHeroHTML() {
+  chat.innerHTML =
+    '<div class="hero-greeting" id="heroBox">' +
+      '<h2>Namaste ji,</h2>' +
+      '<p>Main JARVIS hoon — Kattackwal ji dwara banayi gayi. Aaj main aapki kya madad kar sakti hoon?</p>' +
+      '<div class="suggestion-row">' +
+        '<div class="sug-card" onclick="quickAsk(\'Tumhe kisne banaya hai?\')">✨ Tumhe kisne banaya hai?</div>' +
+        '<div class="sug-card" onclick="quickAsk(\'Aaj ka samay aur tarikh kya hai?\')">🕒 Aaj ka samay aur tarikh</div>' +
+        '<div class="sug-card" onclick="quickAsk(\'Mujhe ek motivational vichar sunao\')">🔥 Motivational vichar</div>' +
+        '<div class="sug-card" onclick="quickAsk(\'Explain quantum computing in simple words\')">💡 Kuch naya samjhao</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function startNewThread() {
+  stopAudio();
+  activeThreadId = "t_" + Date.now();
+  localStorage.setItem("jarvis_active_thread", activeThreadId);
+  showHeroHTML();
+  renderRecentList();
+}
+
+function loadThread(id) {
+  stopAudio();
+  const found = threads.find(function(t) { return t.id === id; });
+  if (!found) return;
+  activeThreadId = id;
+  localStorage.setItem("jarvis_active_thread", activeThreadId);
+  chat.innerHTML = "";
+  found.messages.forEach(function(m) { addMessage(m.text, m.type, true); });
+  renderRecentList();
+}
+
+document.getElementById("newThreadBtn").onclick = startNewThread;
+document.getElementById("quickNewBtn").onclick = startNewThread;
+
 function quickAsk(q) {
   input.value = q;
   sendMessage();
 }
 
-function hideHero() {
+function addMessage(text, type, skipSave) {
   const hero = document.getElementById("heroBox");
-  if (hero) hero.style.display = "none";
-}
+  if (hero) hero.remove();
 
-function addMessage(text, type) {
-  hideHero();
   const row = document.createElement("div");
   row.className = "msg-row " + type;
 
@@ -407,6 +723,7 @@ function addMessage(text, type) {
     row.appendChild(bubble);
     chat.appendChild(row);
     scrollArea.scrollTop = scrollArea.scrollHeight;
+    if (!skipSave) syncCurrentThread();
     return bubble;
   }
 
@@ -445,6 +762,7 @@ function addMessage(text, type) {
   row.append(avatar, body);
   chat.appendChild(row);
   scrollArea.scrollTop = scrollArea.scrollHeight;
+  if (!skipSave) syncCurrentThread();
   return { contentEl: content, avatarEl: avatar };
 }
 
@@ -457,30 +775,27 @@ function getHistoryArray() {
   });
 }
 
-function saveHistory() {
-  localStorage.setItem("jarvis_history", JSON.stringify(getHistoryArray()));
-}
-
-function loadHistory() {
-  try {
-    const raw = localStorage.getItem("jarvis_history");
-    const saved = raw ? JSON.parse(raw) : [];
-    if (saved && saved.length > 0) {
-      saved.forEach(function(m) { addMessage(m.text, m.type); });
-    }
-  } catch (e) {}
+function syncCurrentThread() {
+  const msgs = getHistoryArray();
+  if (msgs.length === 0) return;
+  if (!activeThreadId) activeThreadId = "t_" + Date.now();
+  const firstUser = msgs.find(function(m) { return m.type === "user"; });
+  const title = firstUser ? firstUser.text.slice(0, 32) : "New Chat";
+  const idx = threads.findIndex(function(t) { return t.id === activeThreadId; });
+  if (idx >= 0) {
+    threads[idx].messages = msgs;
+    threads[idx].title = title;
+  } else {
+    threads.unshift({ id: activeThreadId, title: title, messages: msgs });
+  }
+  saveAllThreads();
+  renderRecentList();
 }
 
 function stopAudio() {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  if (activeAvatar) {
-    activeAvatar.classList.remove("speaking");
-    activeAvatar = null;
-  }
+  if (activeAvatar) { activeAvatar.classList.remove("speaking"); activeAvatar = null; }
 }
 
 function browserFallbackSpeak(text, avatarEl) {
@@ -489,15 +804,9 @@ function browserFallbackSpeak(text, avatarEl) {
   const selectedStyle = document.getElementById("styleSelect").value;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = selectedStyle === "english" ? "en-IN" : "hi-IN";
-  u.pitch = 1.15;
-  u.rate = 1.12;
-  if (avatarEl) {
-    activeAvatar = avatarEl;
-    avatarEl.classList.add("speaking");
-  }
-  u.onend = function() {
-    if (avatarEl) avatarEl.classList.remove("speaking");
-  };
+  u.pitch = 1.15; u.rate = 1.12;
+  if (avatarEl) { activeAvatar = avatarEl; avatarEl.classList.add("speaking"); }
+  u.onend = function() { if (avatarEl) avatarEl.classList.remove("speaking"); };
   window.speechSynthesis.speak(u);
 }
 
@@ -506,10 +815,7 @@ async function speak(text, avatarEl) {
   stopAudio();
   const cleanText = text.replace(/[*#_~`]/g, "").trim();
   if (!cleanText || cleanText === "Thinking...") return;
-  if (avatarEl) {
-    activeAvatar = avatarEl;
-    avatarEl.classList.add("speaking");
-  }
+  if (avatarEl) { activeAvatar = avatarEl; avatarEl.classList.add("speaking"); }
   try {
     const selectedStyle = document.getElementById("styleSelect").value;
     const res = await fetch("/speak", {
@@ -520,37 +826,24 @@ async function speak(text, avatarEl) {
     if (res.ok) {
       const blob = await res.blob();
       currentAudio = new Audio(URL.createObjectURL(blob));
-      currentAudio.onended = function() {
-        if (avatarEl) avatarEl.classList.remove("speaking");
-      };
+      currentAudio.onended = function() { if (avatarEl) avatarEl.classList.remove("speaking"); };
       await currentAudio.play();
-    } else {
-      browserFallbackSpeak(cleanText, avatarEl);
-    }
-  } catch (e) {
-    browserFallbackSpeak(cleanText, avatarEl);
-  }
+    } else { browserFallbackSpeak(cleanText, avatarEl); }
+  } catch (e) { browserFallbackSpeak(cleanText, avatarEl); }
 }
 
 document.body.addEventListener("click", function() {
-  if (!greeted) {
-    greeted = true;
-    speak(welcomeMsg, null);
-  }
+  if (!greeted) { greeted = true; speak(welcomeMsg, null); }
 }, { once: true });
 
 async function sendMessage() {
   const message = input.value.trim();
   if (!message) return;
-  greeted = true;
-  stopAudio();
-  input.value = "";
+  greeted = true; stopAudio(); input.value = "";
   const pastHistory = getHistoryArray();
   addMessage(message, "user");
   const botObj = addMessage("Thinking...", "bot");
   statusText.textContent = "JARVIS is thinking...";
-  saveHistory();
-
   try {
     const selectedStyle = document.getElementById("styleSelect").value;
     const response = await fetch("/chat", {
@@ -560,19 +853,15 @@ async function sendMessage() {
     });
     const rawText = await response.text();
     let data = {};
-    try {
-      data = JSON.parse(rawText);
-    } catch (parseErr) {
-      throw new Error("Server start ho raha hai, 30 second baad try karein.");
-    }
+    try { data = JSON.parse(rawText); } catch (parseErr) { throw new Error("Server start ho raha hai, 30 second baad try karein."); }
     if (!response.ok) throw new Error(data.error || "Server error");
     const reply = data.reply || "No response received.";
     botObj.contentEl.textContent = reply;
-    saveHistory();
+    syncCurrentThread();
     speak(reply, botObj.avatarEl);
   } catch (error) {
     botObj.contentEl.textContent = "Error: " + error.message;
-    saveHistory();
+    syncCurrentThread();
   }
   statusText.textContent = "JARVIS by Kattackwal • Ready";
   scrollArea.scrollTop = scrollArea.scrollHeight;
@@ -583,55 +872,40 @@ input.onkeypress = function(e) { if (e.key === "Enter") sendMessage(); };
 
 document.getElementById("voiceToggle").onclick = function() {
   speechEnabled = !speechEnabled;
-  document.getElementById("voiceToggle").textContent = speechEnabled ? "🔊 On" : "🔇 Off";
+  document.getElementById("voiceToggle").textContent = speechEnabled ? "🔊 Voice: On" : "🔇 Voice: Off";
   if (!speechEnabled) stopAudio();
 };
 
 document.getElementById("stopVoiceBtn").onclick = stopAudio;
 
-document.getElementById("clearBtn").onclick = function() {
-  stopAudio();
-  localStorage.removeItem("jarvis_history");
-  location.reload();
-};
-
 document.getElementById("micBtn").onclick = function() {
-  greeted = true;
-  stopAudio();
+  greeted = true; stopAudio();
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    alert("Voice input is not supported. Please use Chrome.");
-    return;
-  }
+  if (!SpeechRecognition) { alert("Voice input is not supported. Please use Chrome."); return; }
   const selectedStyle = document.getElementById("styleSelect").value;
   const recognition = new SpeechRecognition();
   recognition.lang = selectedStyle === "english" ? "en-IN" : "hi-IN";
   recognition.interimResults = false;
   const micBtn = document.getElementById("micBtn");
-  recognition.onstart = function() {
-    statusText.textContent = "Listening...";
-    micBtn.classList.add("mic-live");
-  };
+  recognition.onstart = function() { statusText.textContent = "Listening..."; micBtn.classList.add("mic-live"); };
   recognition.onresult = function(event) {
     micBtn.classList.remove("mic-live");
     input.value = event.results[0][0].transcript;
     sendMessage();
   };
-  recognition.onerror = function() {
-    micBtn.classList.remove("mic-live");
-    statusText.textContent = "JARVIS by Kattackwal • Ready";
-  };
+  recognition.onerror = function() { micBtn.classList.remove("mic-live"); statusText.textContent = "JARVIS by Kattackwal • Ready"; };
   recognition.onend = function() {
     micBtn.classList.remove("mic-live");
-    if (statusText.textContent === "Listening...") {
-      statusText.textContent = "JARVIS by Kattackwal • Ready";
-    }
+    if (statusText.textContent === "Listening...") statusText.textContent = "JARVIS by Kattackwal • Ready";
   };
   recognition.start();
 };
 
-loadHistory();
+if (activeThreadId && threads.some(function(t) { return t.id === activeThreadId; })) {
+  loadThread(activeThreadId);
+} else {
+  startNewThread();
+}
 </script>
 </body>
 </html>
-
