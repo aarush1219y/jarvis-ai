@@ -1,5 +1,6 @@
 flask
-flask-limiter
-google-genai
 gunicorn
+google-genai
 edge-tts
+requests
+beautifulsoup4
